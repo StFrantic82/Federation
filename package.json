@@ -1,0 +1,10 @@
+{
+  "name": "federation",
+  "version": "0.1.0",
+  "description": "Fédération - Le Jeu de cartes : moteur de règles, bots, simulateur et app",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "sim": "node sim/simuler.js"
+  }
+}

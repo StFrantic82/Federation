@@ -1,0 +1,87 @@
+{
+  "_avertissement": "Valeurs PROVISOIRES en attendant les vraies cartes et règles. Tout est modifiable ici sans toucher au code.",
+
+  "parametres": {
+    "manches": 4,
+    "ambassadeurs": [1, 1, 2],
+    "cartesDepart": 2,
+    "assistantsReveles": "joueurs+1",
+    "seuilsMissions": [3, 4, 5],
+    "coutMissionDiamants": { "A": 1, "B": 2, "C": 3 },
+    "coutJokerDiamants": 4,
+    "coutConversionDiamants": 1,
+    "coutScoringBase": 1,
+    "loiDiamants": { "premier": 2, "second": 1, "egalitePremiers": 1 },
+    "rangeeDiamants": { "majorite": 2, "egalite": 1 },
+    "grandsProjetsPV": { "rose": 6, "orange": 6, "jaune": 6, "vert": 6, "bleu": 6, "gris": 6 },
+    "grandsProjetsEgalite": "partage arrondi inferieur",
+    "neutre2Joueurs": 4,
+    "pvParDiamantRestant": 1,
+    "pvParAlterationRestante": 1,
+    "defausserCartesRestantesSenat": false
+  },
+
+  "senatPlan": {
+    "_info": "3 rangées x 4 colonnes ; aile G = colonnes 1-2, aile D = colonnes 3-4 ; une case par deck dans chaque aile",
+    "G": [["erudit", "mine"], ["marche", "structure"], ["alteration", "senat"]],
+    "D": [["senat", "alteration"], ["structure", "marche"], ["mine", "erudit"]]
+  },
+
+  "jetonsAlteration": { "1": 8, "2": 4, "3": 4, "4": 4, "5": 4 },
+  "alterationEffet": "posé avec un Ambassadeur côté Vote : la valeur de vote devient le niveau du jeton (jeton défaussé)",
+
+  "missions": {
+    "A": { "texte": "Gagne 2 ressources au choix", "effet": { "ressourceAuChoix": 2 } },
+    "B": { "texte": "Gagne 2 Diamants", "effet": { "diamant": 2 } },
+    "C": { "texte": "5 PV en fin de partie", "effet": { "pvFin": 5 } }
+  },
+
+  "senat": [
+    { "id": "SEN-1",  "bannieres": 0, "effet": { "diamant": 2 } },
+    { "id": "SEN-2",  "bannieres": 0, "effet": { "diamant": 2 } },
+    { "id": "SEN-3",  "bannieres": 0, "effet": { "diamant": 2 } },
+    { "id": "SEN-4",  "bannieres": 1, "effet": { "diamant": 1 } },
+    { "id": "SEN-5",  "bannieres": 1, "effet": { "diamant": 1 } },
+    { "id": "SEN-6",  "bannieres": 1, "effet": { "diamant": 1 } },
+    { "id": "SEN-7",  "bannieres": 2, "effet": { "ressourceAuChoix": 1 } },
+    { "id": "SEN-8",  "bannieres": 2, "effet": { "ressourceAuChoix": 1 } },
+    { "id": "SEN-9",  "bannieres": 2, "effet": { "ressourceAuChoix": 1 } },
+    { "id": "SEN-10", "bannieres": 3, "effet": null },
+    { "id": "SEN-11", "bannieres": 3, "effet": null },
+    { "id": "SEN-12", "bannieres": 3, "effet": null }
+  ],
+
+  "assistants": {
+    "_paliers": "bannières grises : palier 1 dès 3, palier 2 dès 5, palier 3 dès 7",
+    "seuils": [3, 5, 7],
+    "cartes": [
+      { "id": "AIA-1", "nom": "Logisticienne", "type": "revenuManche", "paliers": [{ "ressourceAuChoix": 1 }, { "ressourceAuChoix": 2 }, { "ressourceAuChoix": 3 }] },
+      { "id": "AIA-2", "nom": "Banquier",      "type": "revenuManche", "paliers": [{ "diamant": 1 }, { "diamant": 1 }, { "diamant": 2 }] },
+      { "id": "AIA-3", "nom": "Archiviste",    "type": "finPartie",    "paliers": [{ "pv": 3 }, { "pv": 6 }, { "pv": 10 }] },
+      { "id": "AIA-4", "nom": "Altérateur",    "type": "revenuManche", "paliers": [{ "alterationNiveau": 1 }, { "alterationNiveau": 2 }, { "alterationNiveau": 3 }] },
+      { "id": "AIA-5", "nom": "Archiviste bis","type": "finPartie",    "paliers": [{ "pv": 3 }, { "pv": 6 }, { "pv": 10 }] }
+    ]
+  },
+
+  "intrigues": [
+    { "id": "INT-1", "texte": "2 PV par carte rose",  "pvParCarteCouleur": "rose" },
+    { "id": "INT-2", "texte": "2 PV par carte orange","pvParCarteCouleur": "orange" },
+    { "id": "INT-3", "texte": "2 PV par carte jaune", "pvParCarteCouleur": "jaune" },
+    { "id": "INT-4", "texte": "2 PV par carte verte", "pvParCarteCouleur": "vert" },
+    { "id": "INT-5", "texte": "2 PV par carte bleue", "pvParCarteCouleur": "bleu" },
+    { "id": "INT-6", "texte": "3 PV par Mission retournée", "pvParMission": 3 }
+  ],
+
+  "lois": [
+    { "id": "LOI-1",  "texte": "1 PV par bannière rose",   "pvParBanniere": "rose" },
+    { "id": "LOI-2",  "texte": "1 PV par bannière orange", "pvParBanniere": "orange" },
+    { "id": "LOI-3",  "texte": "1 PV par bannière jaune",  "pvParBanniere": "jaune" },
+    { "id": "LOI-4",  "texte": "1 PV par bannière verte",  "pvParBanniere": "vert" },
+    { "id": "LOI-5",  "texte": "1 PV par bannière bleue",  "pvParBanniere": "bleu" },
+    { "id": "LOI-6",  "texte": "1 PV par bannière grise",  "pvParBanniere": "gris" },
+    { "id": "LOI-7",  "texte": "1 PV par Diamant",         "pvParDiamant": 1 },
+    { "id": "LOI-8",  "texte": "2 PV par Mission retournée", "pvParMission": 2 },
+    { "id": "LOI-9",  "texte": "1 PV par jeton Altération", "pvParAlteration": 1 },
+    { "id": "LOI-10", "texte": "3 PV par couleur avec au moins 2 cartes", "pvParCouleurMin2": 3 }
+  ]
+}
