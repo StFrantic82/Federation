@@ -4,6 +4,10 @@ Fiche à lire pour reprendre le projet.
 
 **Jouer en ligne : https://stfrantic82.github.io/Federation/** (mise à jour : `./app/mettre-en-ligne.sh`)
 
+## Jeu en ligne
+
+WebRTC via PeerJS (serveur de mise en relation public 0.peerjs.com, chargé depuis unpkg). L'hôte fait tourner la partie et envoie l'état complet aux invités après chaque coup ; les invités envoient leurs actions. Places libres = bots. Si un invité part, un bot le remplace. Si l'hôte ferme sa page, la partie s'arrête. Ne marche pas dans l'artefact claude.ai (WebRTC bloqué) : utiliser GitHub Pages.
+
 ## Objectif
 
 Une app pour le jeu de cartes Fédération (en cours de création). Elle comprend :
@@ -72,6 +76,4 @@ Résultats de simulation : `sim/resultats/`. Ils dépendent des propositions de 
 ## Prochaines étapes
 
 1. Faire valider ou corriger les propositions Z1 à Z39 par l'auteur.
-2. Interface web jouable contre des bots.
-3. Éditeur de cartes, avec export pour l'impression.
-4. Multijoueur en ligne.
+2. Éditeur de cartes, avec export pour l'impression.

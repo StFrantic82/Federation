@@ -547,7 +547,7 @@ function quitterEnLigne() {
 async function creerSalle() {
   const nom = lireNom();
   msgLigne('Création de la partie…');
-  try { await chargerPeerJS(); } catch { return msgLigne('Impossible de charger le module en ligne (réseau ou page sans accès WebRTC).'); }
+  try { await chargerPeerJS(); } catch { return msgLigne('Impossible de lancer le jeu en ligne ici. Ouvrez la version publique : https://stfrantic82.github.io/Federation/#enligne'); }
   quitterEnLigne();
   const code = Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
   const peer = new window.Peer(PREFIXE + code);
@@ -622,7 +622,7 @@ async function rejoindre(code) {
   if (!/^[A-Z0-9]{6}$/.test(code)) return msgLigne('Entrez le code à 6 caractères donné par l\'hôte.');
   const nom = lireNom();
   msgLigne('Connexion…');
-  try { await chargerPeerJS(); } catch { return msgLigne('Impossible de charger le module en ligne (réseau ou page sans accès WebRTC).'); }
+  try { await chargerPeerJS(); } catch { return msgLigne('Impossible de lancer le jeu en ligne ici. Ouvrez la version publique : https://stfrantic82.github.io/Federation/#enligne'); }
   quitterEnLigne();
   const peer = new window.Peer();
   enLigne = { role: 'invite', code, peer, conn: null, joueurs: [], places: 0 };
