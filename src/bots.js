@@ -133,3 +133,48 @@ export function creerBotGlouton({ poids = POIDS, bruit = 0.3, hasard = Math.rand
     return meilleure;
   };
 }
+
+// Bot expert : pour la pose d'un Ambassadeur, garde les K meilleures options du bot glouton,
+// puis joue la suite de la manche (tous les joueurs en glouton rapide) pour départager.
+function gloutonRapide(etat) {
+  const j = etat.etape.joueur;
+  const actions = actionsLegales(etat);
+  if (actions.length === 1) return actions[0];
+  let m = actions[0], ms = -Infinity;
+  for (const a of actions) {
+    const c = cloner(etat);
+    appliquer(c, a);
+    const s = evaluer(c, j);
+    if (s > ms) { ms = s; m = a; }
+  }
+  return m;
+}
+
+export function creerBotExpert({ k = 6, poids = POIDS, finPartie = true } = {}) {
+  const glouton = creerBotGlouton({ poids, bruit: 0 });
+  return function botExpert(etat) {
+    const e = etat.etape;
+    if (e.type !== 'placement') return glouton(etat);
+    const j = e.joueur;
+    const actions = actionsLegales(etat);
+    if (actions.length === 1) return actions[0];
+    // 1) tri glouton
+    const notes = actions.map(a => {
+      const c = cloner(etat);
+      appliquer(c, a);
+      finirTour(c, j, poids);
+      return { a, c, s: evaluer(c, j, poids) };
+    }).sort((x, y) => y.s - x.s).slice(0, k);
+    // 2) simulation jusqu'à la fin de la manche
+    const manche = etat.manche;
+    let meilleure = notes[0].a, ms = -Infinity;
+    for (const n of notes) {
+      const c = n.c;
+      let garde = 0;
+      while (!c.fini && (finPartie || c.manche === manche) && garde++ < 2000) appliquer(c, gloutonRapide(c));
+      const s = evaluer(c, j, poids);
+      if (s > ms) { ms = s; meilleure = n.a; }
+    }
+    return meilleure;
+  };
+}

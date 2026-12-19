@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Version jouable du jeu de cartes Fédération, un jeu de placement d'Ambassadeurs au Sénat galactique. On joue contre 1 à 3 bots : on prend des cartes au Sénat, on construit son tableau en colonnes de couleur, on vote les Lois et on remplit des Missions. Plateau spatial sombre avec les vraies cartes du prototype.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b1024;--pan:#141b38;--pan2:#1c2550;--ink:#eef1ff;--mute:#9aa3c7;--or:#f2c14e;--line:#2b3566;
 --rose:#d94fa8;--orange:#e07a1f;--jaune:#f2c81f;--vert:#3fa648;--bleu:#2b8fd6;--gris:#9aa0ad}
@@ -68,8 +68,8 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;
 .loi{border-radius:10px;padding:10px;background:#0c1330;border:1px solid var(--line)}
 </style>
 <main id="jeu">
-  <section class="pan">
-    <h2>Le Sénat</h2>
+  <section class="pan senat">
+    <svg class="dome" viewBox="0 0 600 90" aria-hidden="true"><defs><linearGradient id="or" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#d9a441"/><stop offset="1" stop-color="#8a5a12"/></linearGradient></defs><path d="M20 88 A280 80 0 0 1 580 88" fill="none" stroke="url(#or)" stroke-width="3"/><path d="M70 88 A230 62 0 0 1 530 88" fill="none" stroke="url(#or)" stroke-width="1.5" opacity=".7"/><path d="M120 88 A180 44 0 0 1 480 88" fill="none" stroke="#5fe3ff" stroke-width="1.2" opacity=".6"/><line x1="551.1407148351577" y1="68.84739066241346" x2="493.18516525781365" y2="74.54140965466893" stroke="url(#or)" stroke-width="1.5"/><line x1="525.1666049839541" y1="51.00000000000001" x2="473.20508075688775" y2="62.0" stroke="url(#or)" stroke-width="1.5"/><line x1="483.84776310850236" y1="35.67409819219549" x2="441.4213562373095" y2="51.23044737829953" stroke="url(#or)" stroke-width="1.5"/><line x1="430.0" y1="23.914120119951548" x2="400.0" y2="42.966679003209194" stroke="url(#or)" stroke-width="1.5"/><line x1="367.29295172665536" y1="16.521488854608947" x2="351.76380902050414" y2="37.77185703296845" stroke="url(#or)" stroke-width="1.5"/><line x1="300.0" y1="14.0" x2="300.0" y2="36.0" stroke="url(#or)" stroke-width="1.5"/><line x1="232.70704827334464" y1="16.521488854608947" x2="248.23619097949586" y2="37.77185703296845" stroke="url(#or)" stroke-width="1.5"/><line x1="170.00000000000006" y1="23.914120119951534" x2="200.00000000000006" y2="42.96667900320919" stroke="url(#or)" stroke-width="1.5"/><line x1="116.15223689149767" y1="35.67409819219548" x2="158.57864376269052" y2="51.23044737829952" stroke="url(#or)" stroke-width="1.5"/><line x1="74.83339501604593" y1="51.00000000000001" x2="126.79491924311225" y2="62.0" stroke="url(#or)" stroke-width="1.5"/><line x1="48.85928516484228" y1="68.84739066241345" x2="106.81483474218635" y2="74.54140965466891" stroke="url(#or)" stroke-width="1.5"/><text x="300" y="80" text-anchor="middle" class="domeT">SÉNAT DE LA FÉDÉRATION</text></svg>
     <div id="senat"></div>
     <div id="lois"></div>
     <div id="hors"></div>
@@ -152,6 +152,75 @@ table.sc td:first-child,table.sc th:first-child{text-align:left}
 <p style="color:var(--mute);margin:0 0 6px">Version du 19 décembre 2026 · chaque zone de flou porte une proposition, en bleu</p>
 <div id="contenuRegles">Chargement des règles…</div></section>
 
+<style>
+/* ===== Thème inspiré de Federation : espace profond, métal doré, hologrammes ===== */
+:root{--bg:#050a1f;--pan:#0b1433e6;--pan2:#122152;--ink:#eaf2ff;--mute:#93a6d6;--or:#e8b64a;--or2:#fff0b8;--holo:#5fe3ff;--line:#2a3d7a;
+--metal:linear-gradient(180deg,#fff0b8 0%,#e8b64a 35%,#9a6415 70%,#e8b64a 100%)}
+body{font:600 16px/1.45 Rajdhani,system-ui,sans-serif;
+background:
+ radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 72% 8%,#cfe 50%,transparent 51%),
+ radial-gradient(1.5px 1.5px at 38% 62%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 88% 44%,#fff 50%,transparent 51%),
+ radial-gradient(1px 1px at 55% 30%,#9cf 50%,transparent 51%),radial-gradient(1.5px 1.5px at 22% 82%,#fff 50%,transparent 51%),
+ radial-gradient(ellipse 70% 50% at 85% 0%,#3b1f7a88,transparent 70%),radial-gradient(ellipse 60% 45% at 0% 100%,#0e5a8a77,transparent 70%),
+ radial-gradient(ellipse at 50% 40%,#0c1a4a,#050a1f 70%);background-attachment:fixed;background-size:340px 340px,420px 420px,520px 520px,380px 380px,460px 460px,600px 600px,100% 100%,100% 100%,100% 100%}
+h1,h2,h3,h4,.onglet,.btn,#etat b,.amb,.aile,.rg,.loi small,.lieu b,.tag,.domeT{font-family:Orbitron,Rajdhani,system-ui,sans-serif}
+header{background:linear-gradient(180deg,#0a1540f2,#050a1fe6);border-bottom:2px solid transparent;border-image:var(--metal) 1;box-shadow:0 6px 30px #000a}
+header h1{font-weight:900;font-size:28px;letter-spacing:3px;text-transform:uppercase;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px #e8b64a55)}
+header h1 small{font-family:Rajdhani,system-ui,sans-serif;letter-spacing:1px;text-transform:none;color:var(--holo);-webkit-text-fill-color:var(--holo)}
+.pan,.jr,#vueRegles .boite{clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px)}
+.pan{background:linear-gradient(160deg,#122152f0,#0a1230f0);border:0;border-radius:0;position:relative;box-shadow:inset 0 0 0 1px #e8b64a66,inset 0 0 40px #5fe3ff12}
+.pan::before{content:"";position:absolute;inset:0;padding:2px;background:var(--metal);clip-path:inherit;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.pan h2{font-family:Orbitron,Rajdhani,system-ui,sans-serif;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--or)}
+.senat h2{display:none}
+.dome{display:block;width:100%;height:auto;margin:-4px 0 6px}
+.domeT{font-size:15px;font-weight:700;letter-spacing:4px;fill:var(--or2)}
+.aile{color:var(--holo);letter-spacing:2px;text-transform:uppercase;font-size:11px}
+.rg{color:var(--or);letter-spacing:2px;font-size:11px}
+.case{background:#030817;border-radius:6px;box-shadow:0 0 0 1px #e8b64a55,0 6px 14px #000c}
+.case.vide{border:1px dashed #5fe3ff44;box-shadow:none}
+.case.ok{border-color:var(--holo);box-shadow:0 0 0 2px var(--holo),0 0 22px #5fe3ffaa;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 2px var(--holo),0 0 8px #5fe3ff55}}
+.case.sel{border-color:var(--or2);box-shadow:0 0 0 3px var(--or),0 0 26px #e8b64acc;animation:none}
+.amb{width:46px;height:46px;border-radius:0;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);border:0;font-weight:900;box-shadow:none;filter:drop-shadow(0 2px 4px #000)}
+.amb::after{content:"";position:absolute;inset:4px;clip-path:inherit;border:0;background:radial-gradient(circle at 35% 30%,#ffffff88,transparent 55%)}
+.amb i{font-family:Rajdhani,system-ui,sans-serif;bottom:-2px;right:-2px;font-size:10px}
+.tuile{background:linear-gradient(160deg,#e7ecf5,#a9b3c6);font-family:Rajdhani}
+.loi{background:linear-gradient(90deg,#1b1240,#0b1433);border:1px solid #8a6bff66;border-left:3px solid #b79bff}
+.loi small{color:#b79bff;font-size:10px;letter-spacing:2px;text-transform:uppercase}
+.lieu{background:linear-gradient(160deg,#16275e,#0b1433);border:1px solid #e8b64a66;border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.lieu b{color:var(--or);font-size:13px;letter-spacing:1px}
+.lieu.ok{border-color:var(--holo);box-shadow:inset 0 0 18px #5fe3ff44}
+.btn{font-size:13px;letter-spacing:.5px;border-radius:0;background:linear-gradient(180deg,#18306f,#0d1a44);border:1px solid #e8b64a88;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);font-family:Rajdhani,system-ui,sans-serif;font-weight:700;font-size:16px}
+.btn:hover,.btn:focus-visible{border-color:var(--holo);background:linear-gradient(180deg,#1d3d8a,#102456);box-shadow:inset 0 0 14px #5fe3ff55}
+.btn.prim{background:var(--metal);color:#2a1800;border:0}
+.onglet{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;border-radius:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.onglet.on{background:var(--metal);color:#2a1800}
+#action h3{font-family:Orbitron,Rajdhani,system-ui,sans-serif;font-size:18px;letter-spacing:1px;color:var(--or2)}
+#journal{font-family:Rajdhani,system-ui,sans-serif;color:#7f97cf;border-top:1px solid #e8b64a44}
+#journal div::before{content:"› ";color:var(--holo)}
+.jr{background:linear-gradient(160deg,#0f1c48f0,#070e2bf0);border:0;border-radius:0;position:relative;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 70%,transparent),inset 4px 0 0 var(--c),0 0 24px color-mix(in srgb,var(--c) 25%,transparent)}
+.jr.actif{box-shadow:inset 0 0 0 2px var(--c),inset 6px 0 0 var(--c),0 0 34px color-mix(in srgb,var(--c) 55%,transparent)}
+.jtete h3{font-family:Orbitron,Rajdhani,system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;font-size:16px;text-shadow:0 0 10px var(--c)}
+.col{background:#040a22cc;border-radius:0;border-top:3px solid var(--cc);box-shadow:inset 0 10px 20px -12px var(--cc)}
+.col h4{font-family:Orbitron,Rajdhani,system-ui,sans-serif;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.mis{border-radius:0;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);width:28px;background:var(--metal)}
+table.sc th{font-family:Orbitron,Rajdhani,system-ui,sans-serif;font-size:12px}
+#vueRegles h1{font-family:Orbitron,Rajdhani,system-ui,sans-serif;letter-spacing:2px;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+#vueRegles h2{font-family:Orbitron,Rajdhani,system-ui,sans-serif;letter-spacing:1px;color:var(--or)}
+#vueRegles .boite{border-radius:0}
+#vueRegles .boite.prop{background:linear-gradient(90deg,#10245a,#0b1640);border-left:4px solid var(--holo)}#vueRegles .boite.prop .tag{color:var(--holo)}
+</style>
+<style>
+.banI{height:18px!important;width:auto!important;display:inline-block!important;object-fit:contain!important;vertical-align:-4px;margin-left:1px}
+.tuile .banI{height:24px!important}
+.pvI{height:20px;vertical-align:-5px;margin-right:3px}
+.jAmb{width:30px;height:30px;align-self:center;filter:drop-shadow(0 0 6px var(--c))}
+.amb{width:56px;height:56px;clip-path:none;background:none!important;filter:drop-shadow(0 3px 6px #000)}
+.amb::after{display:none}
+.amb img{width:100%;height:100%}
+.amb b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;color:#fff;text-shadow:0 0 4px #000}
+.amb i{position:absolute;bottom:-4px;left:50%;right:auto;transform:translateX(-50%);font-family:Orbitron,Rajdhani,system-ui,sans-serif;font-size:9px;letter-spacing:1px;background:var(--holo);color:#04122a;padding:1px 5px;border-radius:0;font-style:normal}
+</style>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

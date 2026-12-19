@@ -1,9 +1,12 @@
 // Interface de Fédération : un humain (J1) contre des bots.
 import { nouvellePartie, actionsLegales, appliquer, defCarte, bannieres, palierAssistant, COULEURS, COULEUR_DECK } from './moteur.js';
-import { creerBotGlouton, botAleatoire } from './bots.js';
+import { creerBotExpert } from './bots.js';
 
 const $ = id => document.getElementById(id);
-const COUL_JOUEUR = ['#22d3ee', '#f87171', '#a78bfa', '#f5f5f5'];
+const COUL_JOUEUR = ['#e8b64a', '#e58fa0', '#9dc79b', '#a88be0'];
+const AMB_JOUEUR = ['or', 'rose', 'vert', 'violet'];
+const ban = c => `<img class="banI" src="img/ui/banniere-${c}.png" alt="bannière ${c}">`;
+const PV = '<img class="pvI" src="img/ui/prestige.png" alt="PV">';
 const NOM_COUL = { rose: 'Rose', orange: 'Orange', jaune: 'Jaune', vert: 'Vert', bleu: 'Bleu', gris: 'Gris' };
 const NOM_DECK = { erudit: 'Érudit', mine: 'Mine', marche: 'Marché', structure: 'Structure', alteration: 'Altération', senat: 'Sénat' };
 const HUMAIN = 0;
@@ -63,7 +66,7 @@ function descCarte(deck, id) {
 function visuel(deck, id) {
   if (deck === 'senat') {
     const d = defCarte(etat, 'senat', id);
-    return `<div class="tuile"><b>Sénat</b><div>${'<span class="bann" style="background:var(--gris)"></span>'.repeat(d.bannieres) || '—'}</div><div>${texteGain(d.effet)}</div></div>`;
+    return `<div class="tuile"><b>Sénat</b><div>${ban('gris').repeat(d.bannieres) || '—'}</div><div>${texteGain(d.effet)}</div></div>`;
   }
   if (deck === 'joker') return `<img src="img/JOK.jpg" alt="Joker">`;
   return `<img src="img/${id}.jpg" alt="${id}" loading="lazy">`;
@@ -96,7 +99,8 @@ function rendreSenat() {
       if (aile === 'D') h += '<div></div>';
       for (const s of etat.senat.filter(x => x.aile === aile && x.rang === r)) {
         const cl = ['case', s.carte ? '' : 'vide', ciblesOk.has(s.id) ? 'ok' : '', selection === s.id ? 'sel' : ''].join(' ');
-        const amb = s.ambassadeur ? `<span class="amb" style="background:${COUL_JOUEUR[s.ambassadeur.joueur]}">${s.ambassadeur.face === 'vote' ? s.ambassadeur.votes : 'M'}<i>${s.ambassadeur.face === 'vote' ? 'voix' : 'mission'}</i></span>` : '';
+        const a = s.ambassadeur;
+        const amb = a ? `<span class="amb ${a.face}"><img src="img/ui/amb-${AMB_JOUEUR[a.joueur]}-${Math.min(4, Math.max(1, a.face === 'vote' ? a.votes : 1))}.png" alt="Ambassadeur ${nomJ(a.joueur)}">${a.face === 'vote' ? (a.votes > 4 ? `<b>${a.votes}</b>` : '') : '<i>Mission</i>'}</span>` : '';
         const titre = s.carte ? descCarte(s.deck, s.carte) : `${NOM_DECK[s.deck]} (vide)`;
         h += `<button class="${cl}" data-case="${s.id}" title="${titre}" ${ciblesOk.has(s.id) ? '' : 'tabindex="-1"'}>${s.carte ? visuel(s.deck, s.carte) : `<div class="tuile" style="background:none;color:var(--mute)">${NOM_DECK[s.deck]}</div>`}${amb}</button>`;
       }
@@ -128,15 +132,15 @@ function rendreJoueurs() {
     const pal = ass ? palierAssistant(etat, j) + 1 : 0;
     const intr = i === HUMAIN ? j.intrigues.map(id => D.intrigues.find(x => x.id === id)).map(x => `${x.nom} (${x.texte})`).join(' ; ') : pl(j.intrigues.length, 'cachée', 'cachées');
     const cols = COULEURS.map(c => {
-      const cartes = j.colonnes[c].map(k => `<div class="mini ${k.cote === 'bas' ? 'bas' : ''}" title="${descCarte(k.deck, k.id)}">${k.deck === 'joker' ? '<div class="jok">JOKER</div>' : visuel(k.deck, k.id)}</div>`).join('');
-      return `<div class="col" style="--cc:var(--${c})"><h4><span>${NOM_COUL[c]}</span><span>${bannieres(j, c)} <span class="bann" style="background:var(--${c})"></span></span></h4><div class="pile">${cartes}</div></div>`;
+      const cartes = j.colonnes[c].map(k => `<div class="mini ${k.cote === 'bas' ? 'bas' : ''}" title="${descCarte(k.deck, k.id)}">${visuel(k.deck, k.id)}</div>`).join('');
+      return `<div class="col" style="--cc:var(--${c})"><h4><span>${NOM_COUL[c]}</span><span>${bannieres(j, c)} ${ban(c)}</span></h4><div class="pile">${cartes}</div></div>`;
     }).join('');
     return `<article class="jr ${etat.etape?.joueur === i ? 'actif' : ''}" style="--c:${COUL_JOUEUR[i]}">
-      <div class="jtete"><h3>${nomJ(i)}</h3>
+      <div class="jtete"><img class="jAmb" src="img/ui/amb-${AMB_JOUEUR[i]}-1.png" alt=""><h3>${nomJ(i)}</h3>
         <span class="res"><span class="pt" style="background:var(--rose)"></span><b>${j.ressources.rose}</b></span>
         <span class="res"><span class="pt" style="background:var(--vert)"></span><b>${j.ressources.vert}</b></span>
         <span class="res"><span class="pt" style="background:var(--bleu)"></span><b>${j.ressources.bleu}</b></span>
-        <span>Diamants <b>${j.diamant}</b></span><span>Énergie <b>${j.energie}</b></span><span>PV <b>${j.pv}</b></span>
+        <span>Diamants <b>${j.diamant}</b></span><span class="res"><img class="pvI" src="img/ui/puissance-1.png" alt="">Énergie <b>${j.energie}</b></span><span class="res">${PV}<b>${j.pv}</b></span>
         <span>Ambassadeurs restants <b>${amb}</b></span></div>
       <div class="cols">${cols}</div>
       <div class="jbas">
@@ -280,7 +284,7 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('button');
   if (!b) return;
   if (b.dataset.nouvelle || b.id === 'nouvelle') return ecranDebut();
-  if (b.dataset.nb) return demarrer(Number(b.dataset.nb), b.dataset.niv);
+  if (b.dataset.nb) return demarrer(Number(b.dataset.nb));
   if (b.dataset.a) return jouer(JSON.parse(b.dataset.a));
   if (b.dataset.case && etat && !etat.fini && etat.etape.type === 'placement' && etat.etape.joueur === HUMAIN) {
     const id = b.dataset.case;
@@ -315,22 +319,19 @@ montrerVue();
 
 function ecranDebut() {
   $('titreAction').textContent = 'Nouvelle partie';
-  $('aide').textContent = 'Vous jouez contre des bots. Les bots « gloutons » testent chaque option ; les bots « hasard » jouent n\'importe quoi.';
+  $('aide').textContent = 'Vous affrontez des bots qui anticipent la fin de la partie avant chaque pose d\'Ambassadeur.';
   $('carteAct').innerHTML = '';
-  $('choix').innerHTML = [2, 3, 4].flatMap(n => [
-    `<button class="btn ${n === 3 ? 'prim' : ''}" data-nb="${n}" data-niv="glouton">${n} joueurs · contre ${pl(n - 1, 'bot glouton', 'bots gloutons')}</button>`,
-  ]).join('') + `<button class="btn" data-nb="3" data-niv="hasard">3 joueurs · contre 2 bots hasard (découverte)</button>`
+  $('choix').innerHTML = [2, 3, 4].map(n =>
+    `<button class="btn ${n === 3 ? 'prim' : ''}" data-nb="${n}">${n} joueurs · contre ${pl(n - 1, 'bot', 'bots')}</button>`).join('')
     + `<a class="btn" href="#regles" style="text-decoration:none;display:block">Lire les règles et les propositions pour les zones de flou</a>`;
 }
 
-function demarrer(nb, niv) {
+function demarrer(nb) {
   etat = nouvellePartie(donnees, { joueurs: nb, graine: Date.now() });
-  bot = niv === 'hasard' ? e => botAleatoire(e) : creerBotGlouton({ bruit: 0.4 });
-  niveau = niv;
+  bot = creerBotExpert();
   selection = null;
   boucle();
 }
-let niveau = 'glouton';
 
 // Garde la partie lors d'une mise à jour de la page
 function sauver() {
@@ -340,13 +341,12 @@ function sauver() {
 function snapshot() {
   if (!etat) return {};
   const { donnees: _d, ...reste } = etat;
-  return { etat: reste, niveau };
+  return { etat: reste };
 }
 function restaurer(d) {
   if (!d?.etat) return false;
   etat = { ...d.etat, donnees };
-  niveau = d.niveau ?? 'glouton';
-  bot = niveau === 'hasard' ? e => botAleatoire(e) : creerBotGlouton({ bruit: 0.4 });
+  bot = creerBotExpert();
   return true;
 }
 
