@@ -69,6 +69,8 @@ export function nouvellePartie(donnees, options = {}) {
     carteEnCours: null,
     tour: { joueur: 0, bonusFait: false },
     journal: [],
+    defausse: [],
+    depart: null,
     fini: false,
     scores: null,
   };
@@ -91,8 +93,9 @@ export function nouvellePartie(donnees, options = {}) {
 
   for (let j = 0; j < nb; j++) {
     etat.joueurs.push({
-      ressources: { rose: 0, vert: 0, bleu: 0 },
-      diamant: 0,
+      ressources: { rose: 0, vert: 0, bleu: 0, ...(P.ressourcesDepart ?? {}) },
+      diamant: (P.diamantsDepartParPlace ?? [])[j] ?? 0,
+      energie: 0,
       pv: 0,
       pvDetail: {},
       pvFin: 0,
@@ -109,14 +112,19 @@ export function nouvellePartie(donnees, options = {}) {
     });
   }
 
-  // Cartes de départ (provisoire) : tirées au hasard dans les 5 decks colorés, posées côté haut sans effet
-  for (let j = 0; j < nb; j++) {
-    for (let k = 0; k < P.cartesDepart; k++) {
-      const deck = DECKS_COLORES[Math.floor(aleatoire(etat) * DECKS_COLORES.length)];
-      const id = etat.pioches[deck].pop();
-      if (id) poserCarte(etat, j, deck, id, defCarte(etat, deck, id).haut ? 'haut' : null, { depart: true });
-    }
+  // Cartes de départ (Z5) : une rangée de (2 x joueurs + 1) cartes ; en ordre inverse du tour,
+  // chacun en choisit une, deux fois. Posées côté haut, sans coût ni effet immédiat.
+  const rangee = [];
+  for (let k = 0; k < P.cartesDepart * nb + 1; k++) {
+    const deck = DECKS_COLORES[Math.floor(aleatoire(etat) * DECKS_COLORES.length)];
+    const id = etat.pioches[deck].pop();
+    if (id) rangee.push({ deck, id });
   }
+  const ordre = [];
+  for (let k = 0; k < P.cartesDepart; k++) {
+    for (let i = 0; i < nb; i++) ordre.push(k % 2 === 0 ? nb - 1 - i : i); // serpentin : inverse, puis dans l'ordre
+  }
+  etat.depart = { rangee, ordre };
 
   // Sénat : 3 rangées x 4 colonnes
   for (const aile of ['G', 'D']) {
@@ -129,8 +137,16 @@ export function nouvellePartie(donnees, options = {}) {
   remplirSenat(etat);
   revelerLois(etat);
   log(etat, `Partie à ${nb} joueurs, ${etat.nbManches} manches.`);
-  debutTour(etat, 0);
+  if (etat.depart.ordre.length && etat.depart.rangee.length) etat.etape = { type: 'depart', joueur: etat.depart.ordre[0] };
+  else finDepart(etat);
   return etat;
+}
+
+function finDepart(etat) {
+  for (const c of etat.depart?.rangee ?? []) etat.defausse.push(c.id);
+  etat.depart = null;
+  for (let j = 0; j < etat.nbJoueurs; j++) verifier(etat, j);
+  debutTour(etat, 0);
 }
 
 function log(etat, texte) {
@@ -195,6 +211,10 @@ export function actionsLegales(etat) {
   const e = etat.etape;
   const joueur = etat.joueurs[e.joueur];
   switch (e.type) {
+    case 'depart':
+      return etat.depart.rangee.map((c, index) => ({ type: 'depart', index }));
+    case 'intrigue':
+      return e.choix.map(id => ({ type: 'intrigue', id }));
     case 'placement': {
       const actions = [];
       const valeurs = [...new Set(joueur.ambassadeurs.filter(a => !a.pose).map(a => a.valeur))];
@@ -236,7 +256,7 @@ export function actionsLegales(etat) {
       return etat.assistantsReveles.map(id => ({ type: 'assistant', id }));
     case 'mission': {
       const a = [{ type: 'mission', index: null }];
-      joueur.missions.forEach((m, i) => { if (!m.retournee) a.push({ type: 'mission', index: i }); });
+      joueur.missions.forEach((m, i) => { if (!m.retournee && peutMission(etat, joueur, m.tier)) a.push({ type: 'mission', index: i }); });
       return a;
     }
     case 'bonus':
@@ -315,11 +335,22 @@ function bonusPossibles(etat, j) {
   if (joueur.diamant >= P.coutConversionDiamants && RESSOURCES.some(r => joueur.ressources[r] > 0))
     a.push({ type: 'bonus', choix: 'conversion' });
   for (const tier of ['A', 'B', 'C']) {
-    if (joueur.diamant >= P.coutMissionDiamants[tier] && joueur.missions.some(m => m.tier === tier && !m.retournee))
+    if (joueur.diamant >= P.coutMissionDiamants[tier] && peutMission(etat, joueur, tier)
+        && joueur.missions.some(m => m.tier === tier && !m.retournee))
       a.push({ type: 'bonus', choix: 'mission', tier });
+  }
+  if (P.coutLobbyingDiamants && joueur.diamant >= P.coutLobbyingDiamants) {
+    for (const s of etat.senat) {
+      if (s.ambassadeur && s.ambassadeur.joueur === j && s.ambassadeur.face === 'vote') a.push({ type: 'bonus', choix: 'lobbying', cible: s.id });
+    }
   }
   if (joueur.diamant >= P.coutJokerDiamants && etat.jokers > 0) a.push({ type: 'bonus', choix: 'joker' });
   return a;
+}
+
+function peutMission(etat, joueur, tier) {
+  const cout = etat.donnees.provisoire.parametres.coutMissionEnergie?.[tier] ?? 0;
+  return joueur.energie >= cout;
 }
 
 // ---------- Application des actions ----------
@@ -334,6 +365,21 @@ export function appliquer(etat, action) {
   etat.etape = null;
 
   switch (action.type) {
+    case 'depart': {
+      const [c] = etat.depart.rangee.splice(action.index, 1);
+      poserCarte(etat, j, c.deck, c.id, defCarte(etat, c.deck, c.id).haut ? 'haut' : null);
+      log(etat, `J${j + 1} choisit ${c.id} comme carte de départ.`);
+      etat.depart.ordre.shift();
+      if (etat.depart.ordre.length && etat.depart.rangee.length) etat.etape = { type: 'depart', joueur: etat.depart.ordre[0] };
+      else finDepart(etat);
+      return etat;
+    }
+    case 'intrigue': {
+      joueur.intrigues.push(action.id);
+      for (const id of e.choix) if (id !== action.id) etat.intrigues.unshift(id);
+      log(etat, `J${j + 1} garde une Intrigue.`);
+      break;
+    }
     case 'passer':
       joueur.ambassadeurs.find(a => !a.pose).pose = true;
       etat.file.push({ t: 'finTour' });
@@ -349,11 +395,13 @@ export function appliquer(etat, action) {
           etat.premierProchain = j;
           etat.president = j;
           log(etat, `J${j + 1} prend la Présidence du Sénat.`);
-          if (etat.jokers > 0) etat.file.push({ t: 'gain', j, gain: { joker: 1 } });
+          etat.file.push({ t: 'gain', j, gain: etat.donnees.provisoire.parametres.presidenceGain ?? { joker: 1 } });
         } else {
-          const id = etat.intrigues.pop();
-          joueur.intrigues.push(id);
-          log(etat, `J${j + 1} pioche une Intrigue.`);
+          const n = etat.donnees.provisoire.intriguesPiochees ?? 1;
+          const choix = etat.intrigues.splice(-n, n);
+          log(etat, `J${j + 1} pioche ${choix.length} Intrigue(s).`);
+          if (choix.length === 1) joueur.intrigues.push(choix[0]);
+          else etat.file.push({ t: 'choixIntrigue', j, choix });
         }
         etat.file.push({ t: 'bonus', j }, { t: 'finTour' });
       } else {
@@ -420,6 +468,10 @@ export function appliquer(etat, action) {
         joueur.diamant -= P.coutMissionDiamants[action.tier];
         const i = joueur.missions.findIndex(m => m.tier === action.tier && !m.retournee);
         retournerMission(etat, j, i);
+      } else if (action.choix === 'lobbying') {
+        joueur.diamant -= P.coutLobbyingDiamants;
+        etat.senat.find(x => x.id === action.cible).ambassadeur.votes++;
+        log(etat, `J${j + 1} fait du lobbying (+1 voix en ${action.cible}).`);
       } else if (action.choix === 'joker') {
         joueur.diamant -= P.coutJokerDiamants;
         etat.file.unshift({ t: 'gain', j, gain: { joker: 1 } });
@@ -440,6 +492,7 @@ function memeAction(a, b) {
 function retournerMission(etat, j, index) {
   const m = etat.joueurs[j].missions[index];
   m.retournee = true;
+  etat.joueurs[j].energie -= etat.donnees.provisoire.parametres.coutMissionEnergie?.[m.tier] ?? 0;
   const def = etat.donnees.provisoire.missions[m.tier];
   log(etat, `J${j + 1} effectue une Mission ${m.tier}.`);
   etat.file.unshift({ t: 'gain', j, gain: def.effet, source: 'missions' });
@@ -452,6 +505,7 @@ function resoudreCarte(etat, j, cote) {
   const P = etat.donnees.provisoire.parametres;
   const suite = [];
   if (cote === 'defausse') {
+    etat.defausse.push(carte.id);
     log(etat, `J${j + 1} défausse ${carte.id}.`);
   } else {
     const def = defCarte(etat, carte.deck, carte.id);
@@ -534,8 +588,12 @@ function appliquerGain(etat, j, gain, source = 'autres') {
     else if (k === 'diamant') joueur.diamant += v;
     else if (k === 'pv') ajouterPV(joueur, v, source);
     else if (k === 'pvFin') joueur.pvFin += v;
-    else if (k.startsWith('spirale_')) joueur.spirales[k.slice(8)] += v;
-    else if (k === 'alteration') for (let i = 0; i < v; i++) { const n = piocherAlteration(etat, 1); if (n) joueur.alterations.push(n); }
+    else if (k.startsWith('spirale_')) { joueur.spirales[k.slice(8)] += v; joueur.energie += v; }
+    else if (k === 'energie') joueur.energie += v;
+    else if (k === 'alteration') {
+      const base = Math.max(1, Math.min(5, nbCartes(joueur, 'bleu')));
+      for (let i = 0; i < v; i++) { const n = piocherAlteration(etat, base); if (n) joueur.alterations.push(n); }
+    }
     else if (k === 'alterationNiveau') { const n = piocherAlteration(etat, v); if (n) joueur.alterations.push(n); }
     else if (k === 'ressourceAuChoix') for (let i = 0; i < v; i++) sous.push({ t: 'choixRessource', j });
     else if (k === 'conversion') for (let i = 0; i < v; i++) sous.push({ t: 'choixConversion', j });
@@ -588,6 +646,7 @@ function avancer(etat) {
     switch (tache.t) {
       case 'gain': appliquerGain(etat, j, tache.gain, tache.source); break;
       case 'choixCote': etat.etape = { type: 'cote', joueur: j }; break;
+      case 'choixIntrigue': etat.etape = { type: 'intrigue', joueur: j, choix: tache.choix }; break;
       case 'choixRessource': etat.etape = { type: 'ressource', joueur: j }; break;
       case 'choixConversion': etat.etape = { type: 'conversion', joueur: j }; break;
       case 'choixJoker':
@@ -612,7 +671,7 @@ function avancer(etat) {
       }
       case 'verif': verifier(etat, j); break;
       case 'mission':
-        if (etat.joueurs[j].missions.some(m => !m.retournee)) etat.etape = { type: 'mission', joueur: j };
+        if (etat.joueurs[j].missions.some(m => !m.retournee && peutMission(etat, etat.joueurs[j], m.tier))) etat.etape = { type: 'mission', joueur: j };
         break;
       case 'bonus':
         if (bonusPossibles(etat, j).length > 1) etat.etape = { type: 'bonus', joueur: j };
@@ -670,6 +729,14 @@ function resoudreLois(etat) {
   const L = etat.donnees.provisoire.parametres.loiDiamants;
   const vG = votesPar(etat, s => s.aile === 'G');
   const vD = votesPar(etat, s => s.aile === 'D');
+  // Assistant Diplomate : voix en plus dans l'aile où le joueur a le plus de voix
+  etat.joueurs.forEach((joueur, i) => {
+    if (!joueur.assistant) return;
+    const a = etat.donnees.provisoire.assistants.cartes.find(x => x.id === joueur.assistant);
+    const p = palierAssistant(etat, joueur);
+    if (a.type !== 'votesLoi' || p < 0 || vG[i] + vD[i] === 0) return;
+    if (vG[i] >= vD[i]) vG[i] += a.paliers[p].voix; else vD[i] += a.paliers[p].voix;
+  });
   const tG = vG.reduce((a, b) => a + b, 0);
   const tD = vD.reduce((a, b) => a + b, 0);
   if (tG + tD === 0) return;
@@ -699,7 +766,9 @@ function resoudreLois(etat) {
 
 export function pvLoi(loi, joueur) {
   if (loi.pvParBanniere) return bannieres(joueur, loi.pvParBanniere);
+  if (loi.pvPar2Bannieres) return Math.floor(bannieres(joueur, loi.pvPar2Bannieres) / 2);
   if (loi.pvParDiamant) return joueur.diamant * loi.pvParDiamant;
+  if (loi.pvPar2Diamants) return Math.floor(joueur.diamant / 2) * loi.pvPar2Diamants;
   if (loi.pvParMission) return joueur.missions.filter(m => m.retournee).length * loi.pvParMission;
   if (loi.pvParAlteration) return joueur.alterations.length * loi.pvParAlteration;
   if (loi.pvParCouleurMin2) return COULEURS.filter(c => joueur.colonnes[c].length >= 2).length * loi.pvParCouleurMin2;
@@ -711,7 +780,7 @@ function nouvelleManche(etat) {
   for (const joueur of etat.joueurs) for (const a of joueur.ambassadeurs) a.pose = false;
   for (const s of etat.senat) {
     s.ambassadeur = null;
-    if (P.defausserCartesRestantesSenat) s.carte = null;
+    if (P.defausserCartesRestantesSenat && s.carte) { etat.defausse.push(s.carte); s.carte = null; }
   }
   etat.horsSenat = { presidence: null, intrigue: null };
   remplirSenat(etat);
@@ -735,6 +804,7 @@ export function calculerScores(etat) {
   const D = etat.donnees.provisoire;
   const detail = etat.joueurs.map(j => ({ ...j.pvDetail }));
   const add = (i, src, v) => { if (v) detail[i][src] = (detail[i][src] ?? 0) + v; };
+  const gpGagnes = new Array(etat.nbJoueurs).fill(0);
 
   // Grands Projets : majorité de bannières par colonne
   for (const c of COULEURS) {
@@ -745,15 +815,14 @@ export function calculerScores(etat) {
     const gagnants = b.map((x, i) => (x === max ? i : -1)).filter(i => i >= 0);
     const neutreEgal = neutre === max ? 1 : 0;
     const part = Math.floor(P.grandsProjetsPV[c] / (gagnants.length + neutreEgal));
-    for (const g of gagnants) add(g, 'grandsProjets', part);
+    for (const g of gagnants) { add(g, 'grandsProjets', part); gpGagnes[g]++; }
   }
   etat.joueurs.forEach((j, i) => {
     for (const s of j.scorings) add(i, 'structures', s.pv * bannieres(j, s.par_banniere));
     add(i, 'missions', j.pvFin);
     for (const id of j.intrigues) {
       const it = D.intrigues.find(x => x.id === id);
-      if (it.pvParCarteCouleur) add(i, 'intrigues', 2 * j.colonnes[it.pvParCarteCouleur].length);
-      if (it.pvParMission) add(i, 'intrigues', it.pvParMission * j.missions.filter(m => m.retournee).length);
+      add(i, 'intrigues', pvIntrigue(it, j, gpGagnes[i]));
     }
     if (j.assistant) {
       const a = D.assistants.cartes.find(x => x.id === j.assistant);
@@ -766,11 +835,32 @@ export function calculerScores(etat) {
   return detail.map((d, i) => ({ joueur: i, total: Object.values(d).reduce((a, b) => a + b, 0), detail: d }));
 }
 
+export function pvIntrigue(it, j, gpGagnes = 0) {
+  if (it.pvParCarteCouleur) return 2 * j.colonnes[it.pvParCarteCouleur].length;
+  if (it.pvParMission) return it.pvParMission * j.missions.filter(m => m.retournee).length;
+  if (it.pvParScoring) return it.pvParScoring * j.scorings.length;
+  if (it.pvParDiamant) return it.pvParDiamant * j.diamant;
+  if (it.pvParGrandProjet) return it.pvParGrandProjet * gpGagnes;
+  if (it.pvParCouleurMin) return it.pvParCouleurMin * COULEURS.filter(c => j.colonnes[c].length >= it.min).length;
+  return 0;
+}
+
 function finPartie(etat) {
   etat.fini = true;
   etat.etape = null;
   etat.scores = calculerScores(etat);
   const max = Math.max(...etat.scores.map(s => s.total));
-  etat.gagnants = etat.scores.filter(s => s.total === max).map(s => s.joueur);
+  let gagnants = etat.scores.filter(s => s.total === max).map(s => s.joueur);
+  // Départage (Z37)
+  const critere = {
+    diamant: i => etat.joueurs[i].diamant,
+    cartes: i => COULEURS.reduce((n, c) => n + etat.joueurs[i].colonnes[c].length, 0),
+  };
+  for (const cle of etat.donnees.provisoire.parametres.departage ?? []) {
+    if (gagnants.length < 2) break;
+    const m = Math.max(...gagnants.map(critere[cle]));
+    gagnants = gagnants.filter(i => critere[cle](i) === m);
+  }
+  etat.gagnants = gagnants;
   log(etat, `Fin de partie. Scores : ${etat.scores.map(s => `J${s.joueur + 1} ${s.total}`).join(', ')}.`);
 }

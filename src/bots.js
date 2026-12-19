@@ -3,7 +3,7 @@
 //  - glouton   : à chaque décision, simule chaque option jusqu'à la fin de son tour
 //                et garde celle qui maximise une estimation de son score final
 import {
-  actionsLegales, appliquer, cloner, bannieres, pvLoi, palierAssistant,
+  actionsLegales, appliquer, cloner, bannieres, pvLoi, palierAssistant, pvIntrigue,
   COULEURS, RESSOURCES,
 } from './moteur.js';
 
@@ -29,6 +29,7 @@ export function evaluer(etat, j, poids = POIDS) {
   v += joueur.diamant * poids.diamant;
   v += RESSOURCES.reduce((s, r) => s + joueur.ressources[r], 0) * poids.ressource;
   v += joueur.alterations.reduce((s, n) => s + 1 + n * poids.niveauAlteration, 0);
+  v += joueur.energie * poids.energie;
   for (const m of joueur.missions) if (!m.retournee) v += poids.mission[m.tier];
 
   // Revenus futurs
@@ -51,8 +52,7 @@ export function evaluer(etat, j, poids = POIDS) {
   // Intrigues
   for (const id of joueur.intrigues) {
     const it = D.intrigues.find(x => x.id === id);
-    if (it.pvParCarteCouleur) v += 2 * joueur.colonnes[it.pvParCarteCouleur].length + restantes;
-    if (it.pvParMission) v += it.pvParMission * (joueur.missions.filter(m => m.retournee).length + 0.5);
+    v += pvIntrigue(it, joueur, 1) + restantes;
   }
   // Assistant
   if (joueur.assistant) {
@@ -91,7 +91,8 @@ export const POIDS = {
   diamant: 1.1,
   ressource: 0.7,
   niveauAlteration: 0.3,
-  mission: { A: 1.5, B: 2.0, C: 4.0 },
+  mission: { A: 0.8, B: 1.2, C: 2.0 },
+  energie: 1.0,
   revenuParManche: 1.0,
   grandsProjets: 0.8,
   largeur: 0.25,

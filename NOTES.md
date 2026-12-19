@@ -36,19 +36,24 @@ Le moteur est pur : pas de DOM, pas de fichiers. Le même code sert au navigateu
 - Sénat : les cartes sont remplacées en fin de manche.
 - Partie en 4 ou 5 manches (4 par défaut, réglable).
 
-## Hypothèses à valider (codées, modifiables)
+## Propositions pour les zones de flou (19/12/2026)
 
-- Sénat de 3×4 : aile gauche et aile droite de 6 cases (une par deck), sur 3 rangées.
-- Côté Vote : en fin de manche, la majorité de chaque rangée rapporte 2 💎 (1 chacun en cas d'égalité). Les voix de chaque aile votent sa Loi, et la Loi qui a le plus de voix passe ; en cas d'égalité, c'est la Présidence qui tranche. La Loi adoptée rapporte des PV à tous les joueurs, puis 2 💎 au 1er votant et 1 💎 au 2e.
-- Côté Mission : permet de retourner une Mission après sa carte.
-- Missions : rangée k = nombre de couleurs ayant au moins k cartes. Atteindre 3, 4 ou 5 couleurs donne un jeton A (rangée 1), B (rangée 2) ou C (rangée 3).
-- Marché : la transaction ou le gain est multiplié par le nombre de cartes jaunes (carte posée comprise).
-- Structure Revenu : coûte 1 ressource de chaque couleur, moins 1 par Revenu déjà posé. Structure Scoring : coûte 1 ressource quelconque, plus 1 par Scoring déjà posé.
-- Altération : niveau du jeton = nombre de cartes bleues (5 au maximum), plus ou moins le décalage de la carte. Le jeton se pose avec un Ambassadeur côté Vote, qui prend alors la valeur du niveau.
-- Cube gris = jeton Altération ; module vert = carte Structure gratuite côté Revenu ; flèches arc-en-ciel = conversion d'une ressource.
-- **Spirales orange, jaunes et blanches : sens inconnu**, comptées sans effet.
-- Le paiement des Structures est automatique : on paie dans les ressources les plus abondantes.
-- Action bonus contre des Diamants, une par tour : 1 💎 pour une conversion, 1/2/3 💎 pour une Mission A/B/C, 4 💎 pour un joker. L'option à 3 💎 de la règle reste à définir.
+Les 39 points ouverts (Z1 à Z39) ont chacun une proposition, inspirée du jeu de base Federation et testée par simulation.
+Le détail est dans `docs/Federation_regles_propositions.pdf`, et les valeurs sont dans `data/provisoire.json`.
+Points clés :
+
+- Spirales = Énergie (1 spirale = 1 Énergie). Une Mission coûte 1/2/3 Énergie (A/B/C).
+- Missions : A = 3 ressources au choix + 2 PV ; B = 3 Diamants + 3 PV ; C = 10 PV en fin de partie.
+- Départ : 1 rose, 1 vert, 1 bleu ; Diamants 0/1/1/2 selon la place ; cartes de départ choisies en serpentin dans une rangée de 2×joueurs+1.
+- Action bonus à 3 Diamants → Lobbying (+1 voix), proposé à 2 Diamants.
+- Marché « 1 Diamant → 1 Diamant » → « 1 Diamant → 1 ressource au choix ».
+- Cube gris = jeton Altération du niveau de base ; un jeton posé avec un Ambassadeur Vote remplace sa valeur.
+- Deck Sénat (12 cartes), 6 Assistants IA (paliers 3/5/7 bannières grises), 6 Intrigues (on en pioche 2, on en garde 1), 10 Lois (PV pour tous).
+- Présidence : 1 joker + 1 Diamant. Cartes non prises défaussées en fin de manche.
+- Grands Projets : rose 8, orange 6, jaune 6, vert 8, bleu 8, gris 10 ; neutre 3 à 2 joueurs.
+- Départage : Diamants restants, puis nombre de cartes.
+
+Limites connues : le paiement des couleurs est automatique ; ERU-2 à ERU-5 paraissent faibles ; le Lobbying n'est presque jamais joué.
 
 ## Commandes
 
@@ -58,11 +63,11 @@ node sim/simuler.js 200 3        # 200 parties à 3 joueurs, bots gloutons
 node sim/simuler.js 300 3 mixte  # J1 glouton contre des bots aléatoires
 ```
 
-Résultats de simulation : `sim/resultats/`. Avec des cartes provisoires, ils ne disent rien sur le vrai équilibrage : ils servent surtout à vérifier que tout tourne.
+Résultats de simulation : `sim/resultats/`. Ils dépendent des propositions de `provisoire.json`.
 
 ## Prochaines étapes
 
-1. Recevoir le deck Sénat, les Lois, les Intrigues, les Assistants IA, les Missions et les jetons Altération, puis remplacer `provisoire.json`.
+1. Faire valider ou corriger les propositions Z1 à Z39 par l'auteur.
 2. Interface web jouable contre des bots.
 3. Éditeur de cartes, avec export pour l'impression.
 4. Multijoueur en ligne.

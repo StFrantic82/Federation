@@ -31,6 +31,8 @@ export function jouerPartie(graine, nb, bots) {
     const a = bots[j](etat);
     if (avant === 'cote') choix.push({ j, deck: carte.deck, id: carte.id, cote: a.cote });
     if (avant === 'placement') choix.push({ j, placement: a.cible, face: a.face, alteration: !!a.alteration });
+    if (avant === 'bonus' && a.choix) choix.push({ j, bonus: a.choix + (a.tier ?? '') });
+    if (avant === 'mission' && a.index !== null) choix.push({ j, bonus: 'missionFace' });
     appliquer(etat, a);
   }
   return { etat, choix };
@@ -42,7 +44,7 @@ const stats = {
   totalScore: 0, scores: [], sources: {}, ecarts: [],
   cotes: {}, cartesGagnants: {}, cartesTous: {},
   faces: { mission: 0, vote: 0 }, hors: { presidence: 0, intrigue: 0 }, alterationsPosees: 0,
-  missions: 0, jokers: 0, assistants: 0,
+  missions: 0, jokers: 0, assistants: 0, bonus: {}, energie: 0,
 };
 
 for (let p = 0; p < nbParties; p++) {
@@ -68,11 +70,13 @@ for (let p = 0; p < nbParties; p++) {
     if (c.face) stats.faces[c.face]++;
     if (c.placement === 'presidence' || c.placement === 'intrigue') stats.hors[c.placement]++;
     if (c.alteration) stats.alterationsPosees++;
+    if (c.bonus) stats.bonus[c.bonus] = (stats.bonus[c.bonus] ?? 0) + 1;
   }
   for (const j of etat.joueurs) {
     stats.missions += j.missions.filter(m => m.retournee).length;
     stats.jokers += Object.values(j.colonnes).flat().filter(c => c.deck === "joker").length;
     if (j.assistant) stats.assistants++;
+    stats.energie += j.energie;
   }
 }
 
@@ -89,6 +93,8 @@ console.log(`\nAmbassadeurs : mission ${pct(stats.faces.mission, stats.faces.mis
 console.log(`Hors Sénat par partie : Présidence ${(stats.hors.presidence / nbParties).toFixed(1)}, Intrigue ${(stats.hors.intrigue / nbParties).toFixed(1)}`);
 console.log(`Par joueur et par partie : missions retournées ${(stats.missions / nbScores).toFixed(1)}, assistants ${pct(stats.assistants, nbScores)}`);
 
+console.log(`Jetons Altération posés sur un Ambassadeur : ${(stats.alterationsPosees / nbScores).toFixed(1)} par joueur · Énergie restante : ${(stats.energie / nbScores).toFixed(1)}`);
+console.log(`Actions Mission/bonus par joueur : ${Object.entries(stats.bonus).map(([k, v]) => `${k} ${(v / nbScores).toFixed(2)}`).join(' · ')}`);
 console.log('\nCôtés choisis par carte (haut / bas / défausse) :');
 const ids = Object.keys(stats.cartesTous).sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
 for (const id of ids) {

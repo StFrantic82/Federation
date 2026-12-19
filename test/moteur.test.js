@@ -6,6 +6,12 @@ import { botAleatoire, creerBotGlouton } from '../src/bots.js';
 
 const donnees = chargerDonnees();
 
+// Termine la phase des cartes de départ en prenant toujours la première carte
+function sansDepart(etat) {
+  while (etat.etape.type === 'depart') appliquer(etat, { type: 'depart', index: 0 });
+  return etat;
+}
+
 function rng(graine) {
   let s = graine >>> 0;
   return () => {
@@ -27,7 +33,7 @@ function verifierInvariants(etat) {
 }
 
 function compterCartes(etat) {
-  const n = { erudit: 0, mine: 0, marche: 0, structure: 0, alteration: 0 };
+  const n = { erudit: 0, mine: 0, marche: 0, structure: 0, alteration: 0, senat: 0 };
   for (const d of Object.keys(n)) n[d] += etat.pioches[d].length;
   for (const s of etat.senat) if (s.carte && n[s.deck] !== undefined) n[s.deck]++;
   for (const j of etat.joueurs) for (const c of COULEURS) for (const carte of j.colonnes[c]) if (n[carte.deck] !== undefined) n[carte.deck]++;
@@ -47,19 +53,17 @@ for (const nb of [2, 3, 4]) {
       const h = rng(g);
       const etat = nouvellePartie(donnees, { joueurs: nb, graine: g });
       let n = 0;
-      let defausses = 0;
       while (!etat.fini) {
         assert.ok(++n < 3000, 'partie bloquée');
         const a = botAleatoire(etat, h);
-        if (a.type === 'cote' && a.cote === 'defausse' && etat.carteEnCours.deck !== 'senat') defausses++;
         appliquer(etat, a);
         verifierInvariants(etat);
       }
       assert.equal(etat.scores.length, nb);
-      // Conservation : cartes en pioche + Sénat + tableaux + défausses = 12 par deck
+      // Conservation : pioche + Sénat + tableaux + défausse = 12 par deck (Sénat compris)
       const n2 = compterCartes(etat);
       const total = Object.values(n2).reduce((a, b) => a + b, 0);
-      assert.equal(total + defausses, 60, `cartes perdues : ${total}+${defausses}`);
+      assert.equal(total + etat.defausse.length, 72, `cartes perdues : ${total}+${etat.defausse.length}`);
     }
   });
 }
@@ -77,10 +81,11 @@ test('même graine, même partie', () => {
 test('une action illégale est refusée', () => {
   const etat = nouvellePartie(donnees, { joueurs: 3, graine: 1 });
   assert.throws(() => appliquer(etat, { type: 'cote', cote: 'haut' }));
+  assert.equal(etat.etape.type, 'depart');
 });
 
 test('cloner ne modifie pas la partie originale', () => {
-  const etat = nouvellePartie(donnees, { joueurs: 3, graine: 3 });
+  const etat = sansDepart(nouvellePartie(donnees, { joueurs: 3, graine: 3 }));
   const c = cloner(etat);
   appliquer(c, actionsLegales(c)[0]);
   assert.equal(etat.etape.type, 'placement');
@@ -88,7 +93,7 @@ test('cloner ne modifie pas la partie originale', () => {
 });
 
 test('Mine côté haut : production cumulée des Mines côté haut', () => {
-  const etat = nouvellePartie(donnees, { joueurs: 2, graine: 5 });
+  const etat = sansDepart(nouvellePartie(donnees, { joueurs: 2, graine: 5 }));
   const j = etat.joueurs[0];
   j.colonnes.orange = [{ deck: 'mine', id: 'MIN-2', cote: 'haut', bannieres: 1 }]; // produit bleu
   const s = etat.senat.find(x => x.deck === 'mine');
@@ -102,7 +107,7 @@ test('Mine côté haut : production cumulée des Mines côté haut', () => {
 });
 
 test('Marché : transaction répétée autant de fois que de cartes jaunes', () => {
-  const etat = nouvellePartie(donnees, { joueurs: 2, graine: 6 });
+  const etat = sansDepart(nouvellePartie(donnees, { joueurs: 2, graine: 6 }));
   const j = etat.joueurs[0];
   j.colonnes.jaune = [{ deck: 'marche', id: 'MAR-4', cote: 'haut', bannieres: 1 }];
   j.diamant = 5;
@@ -119,7 +124,7 @@ test('Marché : transaction répétée autant de fois que de cartes jaunes', () 
 });
 
 test('Missions : 3 couleurs avec au moins 1 carte débloquent une Mission A', () => {
-  const etat = nouvellePartie(donnees, { joueurs: 2, graine: 8 });
+  const etat = sansDepart(nouvellePartie(donnees, { joueurs: 2, graine: 8 }));
   const j = etat.joueurs[0];
   for (const c of COULEURS) j.colonnes[c] = [];
   j.colonnes.rose = [{ deck: 'erudit', id: 'ERU-5', cote: null, bannieres: 0 }];
@@ -143,4 +148,49 @@ test('le bot glouton bat le bot aléatoire', () => {
     if (etat.gagnants.includes(0)) victoires++;
   }
   assert.ok(victoires >= 8, `glouton n'a gagné que ${victoires}/10`);
+});
+
+test('une Mission coûte de l\'Énergie (spirales)', () => {
+  const etat = sansDepart(nouvellePartie(donnees, { joueurs: 2, graine: 9 }));
+  const j = etat.joueurs[0];
+  j.missions = [{ tier: 'B', retournee: false }];
+  j.energie = 1;
+  const s = etat.senat.find(x => x.deck === 'mine');
+  appliquer(etat, { type: 'placer', cible: s.id, valeur: 1, face: 'mission' });
+  appliquer(etat, { type: 'cote', cote: 'defausse' });
+  assert.notEqual(etat.etape?.type, 'mission'); // pas assez d'Énergie pour une B
+  const etat2 = sansDepart(nouvellePartie(donnees, { joueurs: 2, graine: 9 }));
+  const j2 = etat2.joueurs[0];
+  j2.missions = [{ tier: 'B', retournee: false }];
+  j2.energie = 2;
+  const d0 = j2.diamant;
+  appliquer(etat2, { type: 'placer', cible: s.id, valeur: 1, face: 'mission' });
+  appliquer(etat2, { type: 'cote', cote: 'defausse' });
+  assert.equal(etat2.etape.type, 'mission');
+  appliquer(etat2, { type: 'mission', index: 0 });
+  assert.equal(j2.energie, 0);
+  assert.equal(j2.diamant, d0 + 3);
+});
+
+test('Intrigue : on pioche 2 cartes et on en garde 1', () => {
+  const etat = sansDepart(nouvellePartie(donnees, { joueurs: 2, graine: 10 }));
+  const avant = etat.intrigues.length;
+  appliquer(etat, { type: 'placer', cible: 'intrigue', valeur: 1 });
+  assert.equal(etat.etape.type, 'intrigue');
+  const id = actionsLegales(etat)[1].id;
+  appliquer(etat, { type: 'intrigue', id });
+  assert.deepEqual(etat.joueurs[0].intrigues, [id]);
+  assert.equal(etat.intrigues.length, avant - 1);
+});
+
+test('Lobbying : +1 voix contre des Diamants', () => {
+  const etat = sansDepart(nouvellePartie(donnees, { joueurs: 2, graine: 11 }));
+  etat.joueurs[0].diamant = 5;
+  const s = etat.senat.find(x => x.deck === 'senat');
+  appliquer(etat, { type: 'placer', cible: s.id, valeur: 2, face: 'vote' });
+  appliquer(etat, { type: 'cote', cote: 'defausse' });
+  assert.equal(etat.etape.type, 'bonus');
+  appliquer(etat, { type: 'bonus', choix: 'lobbying', cible: s.id });
+  assert.equal(s.ambassadeur.votes, 3);
+  assert.equal(etat.joueurs[0].diamant, 3);
 });
