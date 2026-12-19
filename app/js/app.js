@@ -34,7 +34,8 @@ function texteGain(g) {
     else if (k === 'diamant') t.push(pl(v, 'Diamant', 'Diamants'));
     else if (k === 'pv') t.push(`${v} PV`);
     else if (k === 'pvFin') t.push(`${v} PV en fin de partie`);
-    else if (k === 'energie' || k.startsWith('spirale_')) t.push(`${v} Énergie`);
+    else if (k.startsWith('spirale_')) t.push(`1 jeton Altération niv. ${v} (${v} spirale${v > 1 ? 's' : ''})`);
+    else if (k === 'energie') t.push(`${v} Énergie`);
     else if (k === 'alteration') t.push(pl(v, 'jeton Altération', 'jetons Altération'));
     else if (k === 'alterationNiveau') t.push(`1 jeton Altération niv. ${v}`);
     else if (k === 'ressourceAuChoix') t.push(pl(v, 'ressource au choix', 'ressources au choix'));
@@ -144,7 +145,7 @@ function rendreJoueurs() {
         <span class="res"><span class="pt" style="background:var(--rose)"></span><b>${j.ressources.rose}</b></span>
         <span class="res"><span class="pt" style="background:var(--vert)"></span><b>${j.ressources.vert}</b></span>
         <span class="res"><span class="pt" style="background:var(--bleu)"></span><b>${j.ressources.bleu}</b></span>
-        <span>Diamants <b>${j.diamant}</b></span><span class="res"><img class="pvI" src="img/ui/puissance-1.png" alt="">Énergie <b>${j.energie}</b></span><span class="res">${PV}<b>${j.pv}</b></span>
+        <span>Diamants <b>${j.diamant}</b></span><span class="res">${PV}<b>${j.pv}</b></span>
         <span>Ambassadeurs restants <b>${amb}</b></span></div>
       <div class="cols">${cols}</div>
       <div class="jbas">
@@ -184,12 +185,12 @@ function libelle(a) {
     case 'mission': {
       if (a.index === null) return 'Pas de Mission';
       const m = j.missions[a.index];
-      return `Mission ${m.tier} (${P.coutMissionEnergie[m.tier]} Énergie) : ${D.missions[m.tier].texte}`;
+      return `Mission ${m.tier} : ${D.missions[m.tier].texte}`;
     }
     case 'bonus':
       if (!a.choix) return 'Pas d\'action bonus, finir le tour';
       if (a.choix === 'conversion') return `Transformer une ressource (${P.coutConversionDiamants} Diamant)`;
-      if (a.choix === 'mission') return `Mission ${a.tier} en plus (${P.coutMissionDiamants[a.tier]} Diamant(s) + ${P.coutMissionEnergie[a.tier]} Énergie)`;
+      if (a.choix === 'mission') return `Mission ${a.tier} en plus (${P.coutMissionDiamants[a.tier]} Diamant${P.coutMissionDiamants[a.tier] > 1 ? 's' : ''}) : ${D.missions[a.tier].texte}`;
       if (a.choix === 'lobbying') return `Lobbying : +1 voix en ${a.cible} (${P.coutLobbyingDiamants} Diamants)`;
       if (a.choix === 'joker') return `Gagner un joker (${P.coutJokerDiamants} Diamants)`;
       return a.choix;
@@ -208,7 +209,7 @@ const TITRES = {
   joker: ['Placez votre joker', 'Il compte comme 1 bannière de la couleur choisie.'],
   assistant: ['Recrutez un Assistant IA', 'Sa puissance dépend de vos bannières grises (paliers à 3, 5 et 7).'],
   intrigue: ['Gardez une Intrigue', 'Objectif secret de fin de partie.'],
-  mission: ['Effectuer une Mission ?', 'Votre Ambassadeur est face Mission : vous pouvez retourner une Mission en payant son Énergie.'],
+  mission: ['Effectuer une Mission ?', 'Votre Ambassadeur est face Mission : vous pouvez retourner une Mission.'],
   bonus: ['Action bonus', 'Une fois par tour, dépensez des Diamants pour une action en plus.'],
   depart: ['Cartes de départ', 'Choisissez une carte de la rangée. Elle se pose côté haut, sans coût ni effet.'],
 };
@@ -301,7 +302,7 @@ function jouer(a) {
   }
   if (!enLigne) historique.push(photo());
   if (historique.length > 60) historique.shift();
-  appliquer(etat, a);
+  try { appliquer(etat, a); } catch (e) { console.warn(e.message); historique.pop(); return rendre(); }
   selection = null;
   boucle();
 }
