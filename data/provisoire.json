@@ -1,0 +1,426 @@
+{
+  "_avertissement": "PROPOSITIONS pour combler les zones de flou (inspirées du jeu de base Federation), en attendant les décisions de l'auteur. Tout est modifiable ici sans toucher au code. Les numéros Zxx renvoient au PDF des règles.",
+  "parametres": {
+    "manches": 4,
+    "ambassadeurs": [
+      1,
+      1,
+      2
+    ],
+    "_Z5": "cartes de départ : rangée de 2 x joueurs + 1 cartes ; 1er choix en ordre inverse du tour, 2e choix dans l'ordre du tour",
+    "cartesDepart": 2,
+    "_Z6": "ressources de départ, et Diamants de compensation selon la place dans le tour",
+    "ressourcesDepart": {
+      "rose": 1,
+      "vert": 1,
+      "bleu": 1
+    },
+    "diamantsDepartParPlace": [
+      0,
+      1,
+      1,
+      2
+    ],
+    "assistantsReveles": "joueurs+1",
+    "seuilsMissions": [
+      3,
+      4,
+      5
+    ],
+    "_Z11": "action bonus : Diamants pour effectuer une Mission en plus",
+    "coutMissionDiamants": {
+      "A": 1,
+      "B": 2,
+      "C": 3
+    },
+    "_Z18": "spirales = Puissance Altération (icônes officielles « Puissance_niv1-4 ») : N spirales = 1 jeton Altération de niveau N",
+    "coutJokerDiamants": 4,
+    "coutConversionDiamants": 1,
+    "_Z10": "action à 3 Diamants de la règle, proposée à 2 Diamants : Lobbying, +1 voix sur un de ses Ambassadeurs face Vote",
+    "coutLobbyingDiamants": 2,
+    "coutScoringBase": 1,
+    "loiDiamants": {
+      "premier": 2,
+      "second": 1,
+      "egalitePremiers": 1
+    },
+    "rangeeDiamants": {
+      "majorite": 2,
+      "egalite": 1
+    },
+    "_Z34": "PV des Grands Projets par couleur et influence du neutre à 2 joueurs",
+    "grandsProjetsPV": {
+      "rose": 8,
+      "orange": 6,
+      "jaune": 6,
+      "vert": 8,
+      "bleu": 8,
+      "gris": 10
+    },
+    "grandsProjetsEgalite": "partage arrondi inferieur",
+    "neutre2Joueurs": 3,
+    "pvParDiamantRestant": 1,
+    "pvParAlterationRestante": 1,
+    "_Z33": "les cartes non prises sont défaussées en fin de manche",
+    "defausserCartesRestantesSenat": true,
+    "_Z37": "départage : le plus de Diamants restants, puis le plus de cartes ; sinon victoire partagée",
+    "departage": [
+      "diamant",
+      "cartes"
+    ],
+    "_presidence": "Présidence du Sénat : 1er joueur à la manche suivante, tranche les égalités de Lois, et gagne 1 joker + 1 Diamant",
+    "presidenceGain": {
+      "joker": 1,
+      "diamant": 1
+    }
+  },
+  "senatPlan": {
+    "_info": "3 rangées x 4 colonnes ; aile G = colonnes 1-2, aile D = colonnes 3-4 ; une case par deck dans chaque aile",
+    "G": [
+      [
+        "erudit",
+        "mine"
+      ],
+      [
+        "marche",
+        "structure"
+      ],
+      [
+        "alteration",
+        "senat"
+      ]
+    ],
+    "D": [
+      [
+        "senat",
+        "alteration"
+      ],
+      [
+        "structure",
+        "marche"
+      ],
+      [
+        "mine",
+        "erudit"
+      ]
+    ]
+  },
+  "jetonsAlteration": {
+    "1": 8,
+    "2": 4,
+    "3": 4,
+    "4": 4,
+    "5": 4
+  },
+  "alterationEffet": "Z21 : posé avec un Ambassadeur côté Vote, la valeur de vote devient le niveau du jeton (jeton défaussé). Z22 : le cube gris donne un jeton du niveau de base (nombre de cartes bleues, au moins 1).",
+  "missions": {
+    "A": {
+      "texte": "Gagne 2 ressources au choix",
+      "effet": {
+        "ressourceAuChoix": 2
+      }
+    },
+    "B": {
+      "texte": "Gagne 2 Diamants",
+      "effet": {
+        "diamant": 2
+      }
+    },
+    "C": {
+      "texte": "5 PV en fin de partie",
+      "effet": {
+        "pvFin": 5
+      }
+    }
+  },
+  "senat": [
+    {
+      "id": "SEN-1",
+      "bannieres": 0,
+      "effet": {
+        "diamant": 2
+      }
+    },
+    {
+      "id": "SEN-2",
+      "bannieres": 0,
+      "effet": {
+        "diamant": 2
+      }
+    },
+    {
+      "id": "SEN-3",
+      "bannieres": 0,
+      "effet": {
+        "diamant": 1,
+        "alterationNiveau": 2
+      }
+    },
+    {
+      "id": "SEN-4",
+      "bannieres": 1,
+      "effet": {
+        "diamant": 1
+      }
+    },
+    {
+      "id": "SEN-5",
+      "bannieres": 1,
+      "effet": {
+        "alterationNiveau": 1
+      }
+    },
+    {
+      "id": "SEN-6",
+      "bannieres": 1,
+      "effet": {
+        "alterationNiveau": 2
+      }
+    },
+    {
+      "id": "SEN-7",
+      "bannieres": 1,
+      "effet": {
+        "ressourceAuChoix": 1
+      }
+    },
+    {
+      "id": "SEN-8",
+      "bannieres": 2,
+      "effet": {
+        "ressourceAuChoix": 1
+      }
+    },
+    {
+      "id": "SEN-9",
+      "bannieres": 2,
+      "effet": {
+        "alterationNiveau": 1
+      }
+    },
+    {
+      "id": "SEN-10",
+      "bannieres": 2,
+      "effet": {
+        "pv": 2
+      }
+    },
+    {
+      "id": "SEN-11",
+      "bannieres": 3,
+      "effet": null
+    },
+    {
+      "id": "SEN-12",
+      "bannieres": 3,
+      "effet": null
+    }
+  ],
+  "assistants": {
+    "_paliers": "bannières grises : on recrute un Assistant dès 3 ; palier 1 dès 3, palier 2 dès 5, palier 3 dès 7",
+    "seuils": [
+      3,
+      5,
+      7
+    ],
+    "cartes": [
+      {
+        "id": "AIA-1",
+        "nom": "Logisticienne",
+        "texte": "Fin de manche : 1 / 2 / 3 ressources au choix",
+        "type": "revenuManche",
+        "paliers": [
+          {
+            "ressourceAuChoix": 1
+          },
+          {
+            "ressourceAuChoix": 2
+          },
+          {
+            "ressourceAuChoix": 3
+          }
+        ]
+      },
+      {
+        "id": "AIA-2",
+        "nom": "Banquier",
+        "texte": "Fin de manche : 1 / 2 / 2 Diamants",
+        "type": "revenuManche",
+        "paliers": [
+          {
+            "diamant": 1
+          },
+          {
+            "diamant": 2
+          },
+          {
+            "diamant": 2
+          }
+        ]
+      },
+      {
+        "id": "AIA-3",
+        "nom": "Archiviste",
+        "texte": "Fin de partie : 3 / 6 / 10 PV",
+        "type": "finPartie",
+        "paliers": [
+          {
+            "pv": 3
+          },
+          {
+            "pv": 6
+          },
+          {
+            "pv": 10
+          }
+        ]
+      },
+      {
+        "id": "AIA-4",
+        "nom": "Altérateur",
+        "texte": "Fin de manche : 1 jeton Altération de niveau 1 / 2 / 3",
+        "type": "revenuManche",
+        "paliers": [
+          {
+            "alterationNiveau": 1
+          },
+          {
+            "alterationNiveau": 2
+          },
+          {
+            "alterationNiveau": 3
+          }
+        ]
+      },
+      {
+        "id": "AIA-5",
+        "nom": "Négociante",
+        "texte": "Fin de manche : 1 / 2 / 3 PV",
+        "type": "revenuManche",
+        "paliers": [
+          {
+            "pv": 1
+          },
+          {
+            "pv": 2
+          },
+          {
+            "pv": 3
+          }
+        ]
+      },
+      {
+        "id": "AIA-6",
+        "nom": "Diplomate",
+        "texte": "Vote des Lois : +1 / +2 / +3 voix dans l'aile où vous avez le plus de voix",
+        "type": "votesLoi",
+        "paliers": [
+          {
+            "voix": 1
+          },
+          {
+            "voix": 2
+          },
+          {
+            "voix": 3
+          }
+        ]
+      }
+    ]
+  },
+  "_Z26": "Intrigue : on pioche 2 cartes et on en garde 1 (l'autre va sous la pioche)",
+  "intriguesPiochees": 2,
+  "intrigues": [
+    {
+      "id": "INT-1",
+      "nom": "Mécène",
+      "texte": "2 PV par Structure de Scoring",
+      "pvParScoring": 2
+    },
+    {
+      "id": "INT-2",
+      "nom": "Explorateur",
+      "texte": "2 PV par Mission retournée",
+      "pvParMission": 2
+    },
+    {
+      "id": "INT-3",
+      "nom": "Trésorier",
+      "texte": "1 PV de plus par Diamant restant",
+      "pvParDiamant": 1
+    },
+    {
+      "id": "INT-4",
+      "nom": "Bâtisseur",
+      "texte": "3 PV par Grand Projet remporté (même à égalité)",
+      "pvParGrandProjet": 3
+    },
+    {
+      "id": "INT-5",
+      "nom": "Collectionneur",
+      "texte": "2 PV par couleur avec au moins 3 cartes",
+      "pvParCouleurMin": 2,
+      "min": 3
+    },
+    {
+      "id": "INT-6",
+      "nom": "Polyvalent",
+      "texte": "1 PV par couleur avec au moins 1 carte",
+      "pvParCouleurMin": 1,
+      "min": 1
+    }
+  ],
+  "_Z32": "Lois : la Loi adoptée rapporte des PV à tous les joueurs (comme le jeu de base)",
+  "lois": [
+    {
+      "id": "LOI-1",
+      "texte": "1 PV par 2 bannières roses",
+      "pvPar2Bannieres": "rose"
+    },
+    {
+      "id": "LOI-2",
+      "texte": "1 PV par 2 bannières orange",
+      "pvPar2Bannieres": "orange"
+    },
+    {
+      "id": "LOI-3",
+      "texte": "1 PV par 2 bannières jaunes",
+      "pvPar2Bannieres": "jaune"
+    },
+    {
+      "id": "LOI-4",
+      "texte": "1 PV par 2 bannières vertes",
+      "pvPar2Bannieres": "vert"
+    },
+    {
+      "id": "LOI-5",
+      "texte": "1 PV par 2 bannières bleues",
+      "pvPar2Bannieres": "bleu"
+    },
+    {
+      "id": "LOI-6",
+      "texte": "1 PV par bannière grise",
+      "pvParBanniere": "gris"
+    },
+    {
+      "id": "LOI-7",
+      "texte": "1 PV par 2 Diamants",
+      "pvPar2Diamants": 1
+    },
+    {
+      "id": "LOI-8",
+      "texte": "2 PV par Mission retournée",
+      "pvParMission": 2
+    },
+    {
+      "id": "LOI-9",
+      "texte": "1 PV par jeton Altération",
+      "pvParAlteration": 1
+    },
+    {
+      "id": "LOI-10",
+      "texte": "2 PV par couleur avec au moins 2 cartes",
+      "pvParCouleurMin2": 2
+    }
+  ]
+}

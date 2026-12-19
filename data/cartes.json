@@ -1,0 +1,1006 @@
+{
+  "_version": "planches d'impression du 2026-12-11 (5 decks x 12 cartes + 4 jokers par planche)",
+  "_legende": {
+    "couleurs_decks": {
+      "erudit": "rose",
+      "mine": "orange",
+      "marche": "jaune",
+      "structure": "vert",
+      "alteration": "bleu",
+      "senat": "gris/blanc (deck pas encore recu)"
+    },
+    "ressources": [
+      "rose",
+      "vert",
+      "bleu"
+    ],
+    "autres": {
+      "diamant": "jeton Diamant",
+      "alteration": "jeton Alteration (cube gris) du niveau de base = nb de cartes bleues, au moins 1 (proposition Z22)",
+      "module": "carte Structure du dessus de la pioche, posée gratuitement côté Revenu (proposition Z19)",
+      "joker": "carte joker couleur",
+      "spirale_orange/jaune/blanche": "Puissance Altération : N spirales = 1 jeton Altération de niveau N (icônes officielles Puissance_niv1-4)",
+      "conversion": "transformer 1 ressource en une autre (proposition Z24)",
+      "pv": "points de victoire (etoile)"
+    },
+    "moities": "haut = cote blanc ; bas = cote gris imprime tete-beche. Hypothese : on choisit la moitie a la pose et seules ses bannieres comptent."
+  },
+  "decks": {
+    "alteration": [
+      {
+        "id": "ALT-1",
+        "copies": 3,
+        "haut": {
+          "bannieres": 3,
+          "cout": {
+            "bleu": 1
+          },
+          "effet": null
+        },
+        "bas": {
+          "bannieres": 1,
+          "effet": {
+            "alteration_niveau": -1
+          }
+        }
+      },
+      {
+        "id": "ALT-2",
+        "copies": 3,
+        "haut": {
+          "bannieres": 0,
+          "cout": {
+            "bleu": 1
+          },
+          "effet": {
+            "alteration_niveau": 4
+          }
+        },
+        "bas": {
+          "bannieres": 1,
+          "effet": {
+            "alteration_niveau": -1
+          }
+        }
+      },
+      {
+        "id": "ALT-3",
+        "copies": 3,
+        "haut": {
+          "bannieres": 2,
+          "cout": {
+            "bleu": 1
+          },
+          "effet": {
+            "alteration_niveau": 2
+          }
+        },
+        "bas": {
+          "bannieres": 1,
+          "effet": {
+            "alteration_niveau": -1
+          }
+        }
+      },
+      {
+        "id": "ALT-4",
+        "copies": 3,
+        "haut": {
+          "bannieres": 1,
+          "cout": {
+            "bleu": 1
+          },
+          "effet": {
+            "alteration_niveau": 3
+          }
+        },
+        "bas": {
+          "bannieres": 1,
+          "effet": {
+            "alteration_niveau": -1
+          }
+        }
+      }
+    ],
+    "mine": [
+      {
+        "id": "MIN-1",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "production": "rose"
+        },
+        "bas": {
+          "bannieres": 3,
+          "gain": {}
+        }
+      },
+      {
+        "id": "MIN-2",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "production": "bleu"
+        },
+        "bas": {
+          "bannieres": 0,
+          "gain": {
+            "bleu": 2
+          }
+        }
+      },
+      {
+        "id": "MIN-3",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "production": "bleu"
+        },
+        "bas": {
+          "bannieres": 2,
+          "gain": {
+            "vert": 2
+          }
+        }
+      },
+      {
+        "id": "MIN-4",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "production": "bleu"
+        },
+        "bas": {
+          "bannieres": 3,
+          "gain": {
+            "rose": 1
+          }
+        }
+      },
+      {
+        "id": "MIN-5",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "production": "vert"
+        },
+        "bas": {
+          "bannieres": 0,
+          "gain": {
+            "bleu": 1,
+            "vert": 2
+          }
+        }
+      },
+      {
+        "id": "MIN-6",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "production": "vert"
+        },
+        "bas": {
+          "bannieres": 2,
+          "gain": {
+            "rose": 2
+          }
+        }
+      },
+      {
+        "id": "MIN-7",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "production": "vert"
+        },
+        "bas": {
+          "bannieres": 1,
+          "gain": {
+            "bleu": 1,
+            "rose": 1
+          }
+        }
+      },
+      {
+        "id": "MIN-8",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "production": "vert"
+        },
+        "bas": {
+          "bannieres": 1,
+          "gain": {
+            "vert": 2
+          }
+        }
+      },
+      {
+        "id": "MIN-9",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "production": "rose"
+        },
+        "bas": {
+          "bannieres": 1,
+          "gain": {
+            "rose": 3
+          }
+        }
+      },
+      {
+        "id": "MIN-10",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "production": "rose"
+        },
+        "bas": {
+          "bannieres": 2,
+          "gain": {
+            "bleu": 1
+          }
+        }
+      },
+      {
+        "id": "MIN-11",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "production": "rose"
+        },
+        "bas": {
+          "bannieres": 2,
+          "gain": {
+            "vert": 1
+          }
+        }
+      },
+      {
+        "id": "MIN-12",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "production": "rose"
+        },
+        "bas": {
+          "bannieres": 0,
+          "gain": {
+            "bleu": 1,
+            "vert": 1,
+            "rose": 1
+          }
+        }
+      }
+    ],
+    "erudit": [
+      {
+        "id": "ERU-1",
+        "copies": 1,
+        "perso": "chauve",
+        "bannieres": 0,
+        "cout": {
+          "rose": 1
+        },
+        "effet": {
+          "spirale_orange": 3
+        }
+      },
+      {
+        "id": "ERU-2",
+        "copies": 1,
+        "perso": "alien",
+        "bannieres": 1,
+        "cout": {},
+        "effet": {
+          "rose": 1
+        }
+      },
+      {
+        "id": "ERU-3",
+        "copies": 1,
+        "perso": "alien",
+        "bannieres": 1,
+        "cout": {
+          "rose": 1
+        },
+        "effet": {
+          "vert": 1
+        }
+      },
+      {
+        "id": "ERU-4",
+        "copies": 1,
+        "perso": "alien",
+        "bannieres": 1,
+        "cout": {
+          "rose": 1
+        },
+        "effet": {
+          "bleu": 1
+        }
+      },
+      {
+        "id": "ERU-5",
+        "copies": 1,
+        "perso": "lezard",
+        "bannieres": 0,
+        "cout": {},
+        "effet": {
+          "diamant": 1
+        }
+      },
+      {
+        "id": "ERU-6",
+        "copies": 1,
+        "perso": "lezard",
+        "bannieres": 2,
+        "cout": {
+          "rose": 2
+        },
+        "effet": {
+          "diamant": 1
+        }
+      },
+      {
+        "id": "ERU-7",
+        "copies": 1,
+        "perso": "lezard",
+        "bannieres": 1,
+        "cout": {
+          "rose": 1
+        },
+        "effet": {
+          "diamant": 1
+        }
+      },
+      {
+        "id": "ERU-8",
+        "copies": 1,
+        "perso": "robot",
+        "bannieres": 0,
+        "cout": {
+          "rose": 1
+        },
+        "effet": {
+          "module": 2
+        }
+      },
+      {
+        "id": "ERU-9",
+        "copies": 1,
+        "perso": "robot",
+        "bannieres": 1,
+        "cout": {
+          "rose": 1
+        },
+        "effet": {
+          "module": 1
+        }
+      },
+      {
+        "id": "ERU-10",
+        "copies": 1,
+        "perso": "robot",
+        "bannieres": 3,
+        "cout": {
+          "rose": 1
+        },
+        "effet": null
+      },
+      {
+        "id": "ERU-11",
+        "copies": 1,
+        "perso": "chauve",
+        "bannieres": 2,
+        "cout": {
+          "rose": 1
+        },
+        "effet": {
+          "spirale_blanche": 1
+        }
+      },
+      {
+        "id": "ERU-12",
+        "copies": 1,
+        "perso": "chauve",
+        "bannieres": 1,
+        "cout": {
+          "rose": 1
+        },
+        "effet": {
+          "spirale_jaune": 2
+        }
+      }
+    ],
+    "marche": [
+      {
+        "id": "MAR-1",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "transaction": {
+            "donne": {
+              "diamant": 1
+            },
+            "recoit": {
+              "rose": 1
+            }
+          }
+        },
+        "bas": {
+          "bannieres": 1,
+          "transaction": {
+            "donne": {
+              "diamant": 1
+            },
+            "recoit": {
+              "pv": 3
+            }
+          }
+        }
+      },
+      {
+        "id": "MAR-2",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "transaction": {
+            "donne": {
+              "diamant": 1
+            },
+            "recoit": {
+              "alteration": 1
+            }
+          }
+        },
+        "bas": {
+          "bannieres": 2,
+          "transaction": {
+            "donne": {
+              "diamant": 3
+            },
+            "recoit": {
+              "pv": 9
+            }
+          }
+        }
+      },
+      {
+        "id": "MAR-3",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "transaction": {
+            "donne": {
+              "diamant": 1
+            },
+            "recoit": {
+              "alteration": 1
+            }
+          }
+        },
+        "bas": {
+          "bannieres": 0,
+          "gain": {
+            "pv": 3
+          }
+        }
+      },
+      {
+        "id": "MAR-4",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "transaction": {
+            "donne": {
+              "diamant": 1
+            },
+            "recoit": {
+              "ressourceAuChoix": 1
+            }
+          }
+        },
+        "bas": {
+          "bannieres": 3,
+          "transaction": {
+            "donne": {
+              "diamant": 2
+            },
+            "recoit": {
+              "pv": 2
+            }
+          }
+        },
+        "_Z13": "imprimé « 1 Diamant → 1 Diamant » ; proposition : 1 Diamant → 1 ressource au choix"
+      },
+      {
+        "id": "MAR-5",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "transaction": {
+            "donne": {
+              "diamant": 1
+            },
+            "recoit": {
+              "ressourceAuChoix": 1
+            }
+          }
+        },
+        "bas": {
+          "bannieres": 3,
+          "gain": {
+            "diamant": 1
+          }
+        },
+        "_Z13": "imprimé « 1 Diamant → 1 Diamant » ; proposition : 1 Diamant → 1 ressource au choix"
+      },
+      {
+        "id": "MAR-6",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "transaction": {
+            "donne": {
+              "diamant": 1
+            },
+            "recoit": {
+              "bleu": 1
+            }
+          }
+        },
+        "bas": {
+          "bannieres": 0,
+          "transaction": {
+            "donne": {
+              "diamant": 2
+            },
+            "recoit": {
+              "pv": 9
+            }
+          }
+        }
+      },
+      {
+        "id": "MAR-7",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "transaction": {
+            "donne": {
+              "diamant": 1
+            },
+            "recoit": {
+              "bleu": 1
+            }
+          }
+        },
+        "bas": {
+          "bannieres": 0,
+          "transaction": {
+            "donne": {
+              "diamant": 1
+            },
+            "recoit": {
+              "pv": 6
+            }
+          }
+        }
+      },
+      {
+        "id": "MAR-8",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "transaction": {
+            "donne": {
+              "diamant": 1
+            },
+            "recoit": {
+              "vert": 1
+            }
+          }
+        },
+        "bas": {
+          "bannieres": 3,
+          "transaction": {
+            "donne": {
+              "diamant": 3
+            },
+            "recoit": {
+              "pv": 6
+            }
+          }
+        }
+      },
+      {
+        "id": "MAR-9",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "transaction": {
+            "donne": {
+              "diamant": 1
+            },
+            "recoit": {
+              "vert": 1
+            }
+          }
+        },
+        "bas": {
+          "bannieres": 2,
+          "transaction": {
+            "donne": {
+              "diamant": 2
+            },
+            "recoit": {
+              "pv": 6
+            }
+          }
+        }
+      },
+      {
+        "id": "MAR-10",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "transaction": {
+            "donne": {
+              "diamant": 1
+            },
+            "recoit": {
+              "vert": 1
+            }
+          }
+        },
+        "bas": {
+          "bannieres": 2,
+          "transaction": {
+            "donne": {
+              "diamant": 1
+            },
+            "recoit": {
+              "pv": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "MAR-11",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "transaction": {
+            "donne": {
+              "diamant": 1
+            },
+            "recoit": {
+              "rose": 1
+            }
+          }
+        },
+        "bas": {
+          "bannieres": 0,
+          "transaction": {
+            "donne": {
+              "diamant": 3
+            },
+            "recoit": {
+              "pv": 13
+            }
+          }
+        }
+      },
+      {
+        "id": "MAR-12",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "transaction": {
+            "donne": {
+              "diamant": 1
+            },
+            "recoit": {
+              "rose": 1
+            }
+          }
+        },
+        "bas": {
+          "bannieres": 3,
+          "transaction": {
+            "donne": {
+              "diamant": 2
+            },
+            "recoit": {
+              "pv": 4
+            }
+          }
+        }
+      }
+    ],
+    "structure": [
+      {
+        "id": "STR-1",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "cout": {
+            "rose": 1,
+            "vert": 1,
+            "bleu": 1
+          },
+          "revenu": null
+        },
+        "bas": {
+          "bannieres": 0,
+          "cout": "X+ (arc-en-ciel)",
+          "scoring": {
+            "par_banniere": "gris",
+            "pv": 1
+          }
+        }
+      },
+      {
+        "id": "STR-2",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "cout": {
+            "rose": 1,
+            "vert": 1,
+            "bleu": 1
+          },
+          "revenu": {
+            "joker": 1
+          }
+        },
+        "bas": {
+          "bannieres": 0,
+          "cout": "X+ (arc-en-ciel)",
+          "scoring": {
+            "par_banniere": "rose",
+            "pv": 1
+          }
+        }
+      },
+      {
+        "id": "STR-3",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "cout": {
+            "rose": 1,
+            "vert": 1,
+            "bleu": 1
+          },
+          "revenu": {
+            "diamant": 1
+          }
+        },
+        "bas": {
+          "bannieres": 0,
+          "cout": "X+ (arc-en-ciel)",
+          "scoring": {
+            "par_banniere": "jaune",
+            "pv": 1
+          }
+        }
+      },
+      {
+        "id": "STR-4",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "cout": {
+            "rose": 1,
+            "vert": 1,
+            "bleu": 1
+          },
+          "revenu": {
+            "conversion": 1
+          }
+        },
+        "bas": {
+          "bannieres": 0,
+          "cout": "X+ (arc-en-ciel)",
+          "scoring": {
+            "par_banniere": "bleu",
+            "pv": 1
+          }
+        }
+      },
+      {
+        "id": "STR-5",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "cout": {
+            "rose": 1,
+            "vert": 1,
+            "bleu": 1
+          },
+          "revenu": {
+            "alteration": 1
+          }
+        },
+        "bas": {
+          "bannieres": 0,
+          "cout": "X+ (arc-en-ciel)",
+          "scoring": {
+            "par_banniere": "orange",
+            "pv": 1
+          }
+        }
+      },
+      {
+        "id": "STR-6",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "cout": {
+            "rose": 1,
+            "vert": 1,
+            "bleu": 1
+          },
+          "revenu": {
+            "spirale_blanche": 1
+          }
+        },
+        "bas": {
+          "bannieres": 0,
+          "cout": "X+ (arc-en-ciel)",
+          "scoring": {
+            "par_banniere": "vert",
+            "pv": 1
+          }
+        }
+      },
+      {
+        "id": "STR-7",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "cout": {
+            "rose": 1,
+            "vert": 1,
+            "bleu": 1
+          },
+          "revenu": null
+        },
+        "bas": {
+          "bannieres": 2,
+          "cout": "X+ (arc-en-ciel)",
+          "scoring": {
+            "par_banniere": "gris",
+            "pv": 1
+          }
+        }
+      },
+      {
+        "id": "STR-8",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "cout": {
+            "rose": 1,
+            "vert": 1,
+            "bleu": 1
+          },
+          "revenu": {
+            "joker": 1
+          }
+        },
+        "bas": {
+          "bannieres": 2,
+          "cout": "X+ (arc-en-ciel)",
+          "scoring": {
+            "par_banniere": "rose",
+            "pv": 1
+          }
+        }
+      },
+      {
+        "id": "STR-9",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "cout": {
+            "rose": 1,
+            "vert": 1,
+            "bleu": 1
+          },
+          "revenu": {
+            "diamant": 1
+          }
+        },
+        "bas": {
+          "bannieres": 2,
+          "cout": "X+ (arc-en-ciel)",
+          "scoring": {
+            "par_banniere": "jaune",
+            "pv": 1
+          }
+        }
+      },
+      {
+        "id": "STR-10",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "cout": {
+            "rose": 1,
+            "vert": 1,
+            "bleu": 1
+          },
+          "revenu": {
+            "conversion": 1
+          }
+        },
+        "bas": {
+          "bannieres": 2,
+          "cout": "X+ (arc-en-ciel)",
+          "scoring": {
+            "par_banniere": "bleu",
+            "pv": 1
+          }
+        }
+      },
+      {
+        "id": "STR-11",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "cout": {
+            "rose": 1,
+            "vert": 1,
+            "bleu": 1
+          },
+          "revenu": {
+            "alteration": 1
+          }
+        },
+        "bas": {
+          "bannieres": 2,
+          "cout": "X+ (arc-en-ciel)",
+          "scoring": {
+            "par_banniere": "orange",
+            "pv": 1
+          }
+        }
+      },
+      {
+        "id": "STR-12",
+        "copies": 1,
+        "haut": {
+          "bannieres": 1,
+          "cout": {
+            "rose": 1,
+            "vert": 1,
+            "bleu": 1
+          },
+          "revenu": {
+            "spirale_blanche": 1
+          }
+        },
+        "bas": {
+          "bannieres": 2,
+          "cout": "X+ (arc-en-ciel)",
+          "scoring": {
+            "par_banniere": "vert",
+            "pv": 2
+          }
+        }
+      }
+    ],
+    "joker": [
+      {
+        "id": "JOK",
+        "copies": 20,
+        "banniere_haut": "gris",
+        "effet": "banniere de la couleur au choix (?)"
+      }
+    ]
+  }
+}
