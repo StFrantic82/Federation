@@ -24,6 +24,12 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:14px 
 header h1{font-size:30px;font-weight:800;letter-spacing:.5px}
 header h1 small{font-size:15px;font-weight:400;color:var(--mute);margin-left:8px}
 #etat{color:var(--mute);flex:1}
+#onglets{display:flex;gap:4px}
+.onglet{color:var(--mute);text-decoration:none;padding:10px 14px;border-radius:10px;min-height:44px;display:flex;align-items:center}
+.onglet:hover,.onglet:focus-visible{color:var(--ink);outline:none;background:var(--pan2)}
+.onglet.on{color:#1a1405;background:var(--or);font-weight:600}
+body.regles #jeu,body.regles #joueurs,body.regles #etat,body.regles #nouvelle{display:none}
+body:not(.regles) #vueRegles{display:none}
 #etat b{color:var(--ink)}
 .btn{background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;text-align:left}
 .btn:hover,.btn:focus-visible{border-color:var(--or);outline:none}
@@ -31,6 +37,7 @@ header h1 small{font-size:15px;font-weight:400;color:var(--mute);margin-left:8px
 </style>
 <header>
   <h1>Fédération <small>Le Jeu de cartes · prototype</small></h1>
+  <nav id="onglets"><a href="#" class="onglet" data-vue="jeu">Jouer</a><a href="#regles" class="onglet" data-vue="regles">Règles et propositions</a></nav>
   <div id="etat">Chargement…</div>
   <button class="btn" id="nouvelle">Nouvelle partie</button>
 </header>
@@ -60,7 +67,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;
 #lois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .loi{border-radius:10px;padding:10px;background:#0c1330;border:1px solid var(--line)}
 </style>
-<main>
+<main id="jeu">
   <section class="pan">
     <h2>Le Sénat</h2>
     <div id="senat"></div>
@@ -118,6 +125,32 @@ table.sc td:first-child,table.sc th:first-child{text-align:left}
 .mis.ret{background:#3a4270;color:#8a93c4;text-decoration:line-through}
 </style>
 <section id="joueurs"></section>
+
+<style>
+#vueRegles{max-width:900px;margin:auto;padding:8px 18px 60px;font-size:16px}
+#vueRegles h2{font-size:26px;color:var(--or);margin:34px 0 10px}
+#vueRegles h3{font-size:19px;margin:22px 0 6px}
+#vueRegles p,#vueRegles li{color:#dfe3f7}
+#vueRegles a{color:var(--or)}
+#vueRegles .intro{font-size:17px}
+#vueRegles .sommaire{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;padding:0;list-style:none}
+.boite{border-radius:10px;padding:10px 14px;margin:10px 0;border-left:4px solid}
+.boite p{margin:4px 0}
+.boite .tag{font-size:12px;font-weight:800;letter-spacing:.3px}
+.boite.prop{background:#16244a;border-color:#5b8fe6}.boite.prop .tag{color:#8fb4f5}
+.boite.ok{background:#14301f;border-color:#3fbf6a}.boite.ok .tag{color:#6fdc93}
+.boite .et{color:var(--mute);font-weight:400}
+#vueRegles table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+#vueRegles th,#vueRegles td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+#vueRegles td.flou{color:#f08a84}#vueRegles td.hyp{color:#e8c36a}
+.scroll{overflow-x:auto}
+.cartes{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+.cartes figure{margin:0;width:120px}.cartes img{width:100%;border-radius:8px}
+.cartes figcaption{font-size:13px;color:var(--mute);text-align:center}
+</style>
+<section id="vueRegles"><h1 style="font-size:36px;margin:18px 0 4px">Règles de travail complétées</h1>
+<p style="color:var(--mute);margin:0 0 6px">Version du 19 décembre 2026 · chaque zone de flou porte une proposition, en bleu</p>
+<div id="contenuRegles">Chargement des règles…</div></section>
 
 <script type="module" src="js/app.js"></script>
 </body>

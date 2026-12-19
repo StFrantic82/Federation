@@ -39,19 +39,35 @@ st = {
 }
 
 zones = []        # (num, origine, section, sujet, proposition courte)
+H = []            # version HTML pour l'onglet Règles de l'app
+
+
+def hx(t):
+    # balisage ReportLab -> HTML
+    import re
+    t = re.sub(r'<font color="([^"]+)">', r'<span style="color:\1">', t)
+    return t.replace('</font>', '</span>')
 section = ['']
 
 
 def H1(t):
     section[0] = t
+    H.append(f'<h2 id="s{t.split(".")[0]}">{hx(t)}</h2>')
     return Paragraph(t, st['h1'])
 
 
-def H2(t): return Paragraph(t, st['h2'])
-def P(t): return Paragraph(t, st['p'])
+def H2(t):
+    H.append(f'<h3>{hx(t)}</h3>')
+    return Paragraph(t, st['h2'])
+
+
+def P(t):
+    H.append(f'<p>{hx(t)}</p>')
+    return Paragraph(t, st['p'])
 
 
 def L(*items):
+    H.append('<ul>' + ''.join(f'<li>{hx(i)}</li>' for i in items) + '</ul>')
     return ListFlowable([ListItem(Paragraph(i, st['li']), leftIndent=12, value='•') for i in items],
                         bulletType='bullet', start='•', leftIndent=12, bulletFontName='DV', spaceAfter=5)
 
@@ -74,15 +90,20 @@ def PROP(origine, sujet, proposition, pourquoi=None, court=None):
     paras = [f'<b>Proposition :</b> {proposition}']
     if pourquoi:
         paras.append(f'<font color="#5A6478"><i>Pourquoi : {pourquoi}</i></font>')
+    H.append(f'<div class="boite prop" id="z{n}"><div class="tag">PROPOSITION Z{n} · {sujet} · <span class="et">était : {origine.lower()}</span></div>'
+             + ''.join(f'<p>{hx(x)}</p>' for x in paras) + '</div>')
     return _boite(f'PROPOSITION Z{n} · {sujet} · <font color="#8A93A6">était : {origine.lower()}</font>',
                   '#2F64B5', PROP_FOND, PROP_BORD, paras)
 
 
 def OK(texte):
+    H.append(f'<div class="boite ok"><div class="tag">CONFIRMÉ PAR L\'AUTEUR</div><p>{hx(texte)}</p></div>')
     return _boite('CONFIRMÉ PAR L\'AUTEUR', '#2E8B4A', OK_FOND, OK_BORD, [texte])
 
 
 def tableau(entetes, lignes, largeurs):
+    H.append('<div class="scroll"><table><tr>' + ''.join(f'<th>{e}</th>' for e in entetes) + '</tr>'
+             + ''.join('<tr>' + ''.join(f'<td>{hx(str(c))}</td>' for c in l) + '</tr>' for l in lignes) + '</table></div>')
     data = [[Paragraph(f'<b>{e}</b>', st['cellb']) for e in entetes]]
     data += [[Paragraph(str(c), st['cell']) for c in l] for l in lignes]
     t = Table(data, colWidths=[w * cm for w in largeurs], repeatRows=1)
@@ -93,6 +114,7 @@ def tableau(entetes, lignes, largeurs):
 
 
 def cartes(liste, largeur=3.6 * cm):
+    H.append('<div class="cartes">' + ''.join(f'<figure><img src="img/regles/{f}.png" alt="{leg}" loading="lazy"><figcaption>{leg}</figcaption></figure>' for f, leg in liste) + '</div>')
     cells = [Image(os.path.join(ICI, 'img', f'{f}.png'), width=largeur, height=largeur * 1.545) for f, _ in liste]
     legs = [Paragraph(leg, st['leg']) for _, leg in liste]
     t = Table([cells, legs], colWidths=[largeur + 0.5 * cm] * len(liste))
@@ -366,3 +388,15 @@ doc = BaseDocTemplate(sortie, pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm
 doc.addPageTemplates([PageTemplate(frames=[Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id='f')], onPage=pied)])
 doc.build(intro + corps)
 print(len(zones), nf)
+
+# ---- version HTML (onglet Règles de l'app)
+recapH = ''.join(f'<tr><td><a href="#z{n}">Z{n}</a></td><td class="{"flou" if o == "Flou" else "hyp"}">{o}</td><td>{sec.split(". ", 1)[1]}</td><td><b>{sujet}</b> — {hx(court)}</td></tr>'
+                 for n, o, sec, sujet, court in zones)
+entete = ('<p class="intro">La version du 11 décembre relevait 37 zones de flou et hypothèses. Chacune reçoit ici une <b>proposition</b>, '
+          'inspirée du jeu de base Federation quand c\'était possible, puis testée par simulation. Ces valeurs sont celles que l\'app utilise.</p>'
+          f'<h2 id="recap">Les {len(zones)} propositions en un coup d\'œil</h2>'
+          '<div class="scroll"><table class="recap"><tr><th>N°</th><th>Était</th><th>Section</th><th>Proposition</th></tr>' + recapH + '</table></div>')
+dest = os.path.join(ICI, '..', 'app', 'regles.html')
+with open(dest, 'w') as f:
+    f.write(entete + '\n'.join(H))
+print('HTML :', dest)

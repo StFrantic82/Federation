@@ -291,13 +291,36 @@ document.addEventListener('click', ev => {
   }
 });
 
+// ---------- Onglets ----------
+let reglesChargees = false;
+async function montrerVue() {
+  const regles = location.hash === '#regles' || location.hash.startsWith('#z') || location.hash.startsWith('#s') || location.hash === '#recap';
+  document.body.classList.toggle('regles', regles);
+  for (const a of document.querySelectorAll('.onglet')) a.classList.toggle('on', (a.dataset.vue === 'regles') === regles);
+  if (regles && !reglesChargees) {
+    reglesChargees = true;
+    try {
+      const html = await fetch('regles.html').then(r => r.text());
+      const c = $('contenuRegles');
+      c.innerHTML = html;
+      const titres = [...c.querySelectorAll('h2[id]')];
+      c.insertAdjacentHTML('afterbegin', `<ul class="sommaire">${titres.map(h => `<li><a href="#${h.id}">${h.textContent}</a></li>`).join('')}</ul>`);
+      if (location.hash !== '#regles') document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    } catch { $('contenuRegles').textContent = 'Impossible de charger les règles.'; }
+  }
+  if (!regles) window.scrollTo(0, 0);
+}
+addEventListener('hashchange', montrerVue);
+montrerVue();
+
 function ecranDebut() {
   $('titreAction').textContent = 'Nouvelle partie';
   $('aide').textContent = 'Vous jouez contre des bots. Les bots « gloutons » testent chaque option ; les bots « hasard » jouent n\'importe quoi.';
   $('carteAct').innerHTML = '';
   $('choix').innerHTML = [2, 3, 4].flatMap(n => [
     `<button class="btn ${n === 3 ? 'prim' : ''}" data-nb="${n}" data-niv="glouton">${n} joueurs · contre ${pl(n - 1, 'bot glouton', 'bots gloutons')}</button>`,
-  ]).join('') + `<button class="btn" data-nb="3" data-niv="hasard">3 joueurs · contre 2 bots hasard (découverte)</button>`;
+  ]).join('') + `<button class="btn" data-nb="3" data-niv="hasard">3 joueurs · contre 2 bots hasard (découverte)</button>`
+    + `<a class="btn" href="#regles" style="text-decoration:none;display:block">Lire les règles et les propositions pour les zones de flou</a>`;
 }
 
 function demarrer(nb, niv) {
