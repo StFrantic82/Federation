@@ -357,7 +357,7 @@ addEventListener('hashchange', montrerVue);
 function rendreAccueil() {
   const enCours = etat && !etat.fini;
   $('acc-choix').innerHTML = (enCours ? `<button class="btn prim" data-reprendre="1">Reprendre la partie en cours (manche ${etat.manche}/${etat.nbManches})</button>` : '')
-    + [2, 3, 4].map(n => `<button class="btn ${!enCours && n === 3 ? 'prim' : ''}" data-nb="${n}">Nouvelle partie à ${n} · contre ${pl(n - 1, 'bot', 'bots')}</button>`).join('')
+    + [2, 3, 4].map(n => `<button class="btn ${!enCours && n === 3 ? 'prim' : ''}" data-nb="${n}">Jouer à ${n}<br><small>contre ${pl(n - 1, 'bot', 'bots')}</small></button>`).join('')
     + `<div class="acc-liens"><a class="btn" href="#regles">Règles et propositions</a><a class="btn" href="#stats">Statistiques</a></div>`;
 }
 

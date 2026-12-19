@@ -268,14 +268,18 @@ table.st td:first-child,table.st th:first-child{text-align:left}
 .simForm select{font:inherit;font-size:16px;background:#0c1b45;color:var(--ink);border:1px solid #5fe6f066;padding:8px 10px;min-height:44px}
 .prog{height:10px;background:#0c1b45;margin:10px 0 4px}.prog i{display:block;height:100%;background:var(--metal);transition:width .2s}
 @media(max-width:600px){.bl{grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.5em}}
-#accueil{min-height:calc(100vh - 72px);align-items:flex-end;justify-content:center;padding:24px 16px 40px;
- background:linear-gradient(180deg,#05102800 40%,#051028e6 88%),url(img/ui/cover.jpg) center 12%/cover no-repeat}
-.acc-boite{width:min(560px,100%);background:#061634cc;backdrop-filter:blur(8px);padding:20px 22px;
+#accueil{min-height:calc(100vh - 72px);align-items:flex-start;justify-content:center;padding:clamp(12px,3vh,32px) 16px 40px;
+ background:linear-gradient(180deg,#051028d9 0%,#05102800 32%),url(img/ui/cover.jpg) center 22%/cover no-repeat}
+#acc-choix .btn.prim{color:#04263a}
+@media(max-width:600px){#accueil{align-items:flex-end;background:linear-gradient(180deg,#05102800 45%,#051028e6 80%),url(img/ui/cover.jpg) center top/cover no-repeat}}
+.acc-boite{width:min(760px,100%);background:#061634cc;backdrop-filter:blur(8px);padding:20px 22px;
  clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px);
  box-shadow:inset 0 0 0 2px #5fe6f099,0 0 40px #5fe6f044}
 .acc-sur{margin:0 0 12px;text-align:center;font-family:Orbitron,Rajdhani,system-ui,sans-serif;letter-spacing:3px;text-transform:uppercase;font-size:13px;color:#bff6fb}
-#acc-choix{display:grid;gap:10px}
-#acc-choix .btn{text-align:center;font-size:18px;color:var(--ink)}
+#acc-choix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#acc-choix .btn{text-align:center;font-size:17px;color:var(--ink)}
+#acc-choix [data-reprendre],#acc-choix .acc-liens{grid-column:1/-1}
+@media(max-width:600px){#acc-choix{grid-template-columns:repeat(3,minmax(0,1fr))}#acc-choix .btn{font-size:15px;padding:8px 6px}}
 .colT{display:flex;align-items:center;gap:6px}.eruI{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 2px var(--cc),0 0 8px var(--cc)}
 .col h4{align-items:center}
 @media(min-width:900px){#accueil{min-height:calc(100vh - 72px)}}
