@@ -2,6 +2,8 @@
 
 Fiche à lire pour reprendre le projet.
 
+**Jouer en ligne : https://stfrantic82.github.io/Federation/** (mise à jour : `./app/mettre-en-ligne.sh`)
+
 ## Objectif
 
 Une app pour le jeu de cartes Fédération (en cours de création). Elle comprend :
