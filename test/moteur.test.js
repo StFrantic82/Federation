@@ -150,26 +150,16 @@ test('le bot glouton bat le bot aléatoire', () => {
   assert.ok(victoires >= 8, `glouton n'a gagné que ${victoires}/10`);
 });
 
-test('une Mission coûte de l\'Énergie (spirales)', () => {
+test('Spirales = Puissance Altération : 3 spirales donnent un jeton de niveau 3', () => {
   const etat = sansDepart(nouvellePartie(donnees, { joueurs: 2, graine: 9 }));
   const j = etat.joueurs[0];
-  j.missions = [{ tier: 'B', retournee: false }];
-  j.energie = 1;
-  const s = etat.senat.find(x => x.deck === 'mine');
-  appliquer(etat, { type: 'placer', cible: s.id, valeur: 1, face: 'mission' });
-  appliquer(etat, { type: 'cote', cote: 'defausse' });
-  assert.notEqual(etat.etape?.type, 'mission'); // pas assez d'Énergie pour une B
-  const etat2 = sansDepart(nouvellePartie(donnees, { joueurs: 2, graine: 9 }));
-  const j2 = etat2.joueurs[0];
-  j2.missions = [{ tier: 'B', retournee: false }];
-  j2.energie = 2;
-  const d0 = j2.diamant;
-  appliquer(etat2, { type: 'placer', cible: s.id, valeur: 1, face: 'mission' });
-  appliquer(etat2, { type: 'cote', cote: 'defausse' });
-  assert.equal(etat2.etape.type, 'mission');
-  appliquer(etat2, { type: 'mission', index: 0 });
-  assert.equal(j2.energie, 0);
-  assert.equal(j2.diamant, d0 + 3);
+  j.ressources.rose = 2;
+  j.alterations = [];
+  const s = etat.senat.find(x => x.deck === 'erudit');
+  s.carte = 'ERU-1'; // coût 1 rose, 3 spirales orange
+  appliquer(etat, { type: 'placer', cible: s.id, valeur: 1, face: 'vote' });
+  appliquer(etat, { type: 'cote', cote: 'haut' });
+  assert.deepEqual(j.alterations, [3]);
 });
 
 test('Intrigue : on pioche 2 cartes et on en garde 1', () => {

@@ -44,8 +44,8 @@ Les 39 points ouverts (Z1 à Z39) ont chacun une proposition, inspirée du jeu d
 Le détail est dans `docs/Federation_regles_propositions.pdf`, et les valeurs sont dans `data/provisoire.json`.
 Points clés :
 
-- Spirales = Énergie (1 spirale = 1 Énergie). Une Mission coûte 1/2/3 Énergie (A/B/C).
-- Missions : A = 3 ressources au choix + 2 PV ; B = 3 Diamants + 3 PV ; C = 10 PV en fin de partie.
+- Spirales = Puissance Altération (validé) : N spirales = 1 jeton Altération de niveau N.
+- Missions : A = 2 ressources au choix ; B = 2 Diamants ; C = 5 PV en fin de partie.
 - Départ : 1 rose, 1 vert, 1 bleu ; Diamants 0/1/1/2 selon la place ; cartes de départ choisies en serpentin dans une rangée de 2×joueurs+1.
 - Action bonus à 3 Diamants → Lobbying (+1 voix), proposé à 2 Diamants.
 - Marché « 1 Diamant → 1 Diamant » → « 1 Diamant → 1 ressource au choix ».
@@ -54,6 +54,8 @@ Points clés :
 - Présidence : 1 joker + 1 Diamant. Cartes non prises défaussées en fin de manche.
 - Grands Projets : rose 8, orange 6, jaune 6, vert 8, bleu 8, gris 10 ; neutre 3 à 2 joueurs.
 - Départage : Diamants restants, puis nombre de cartes.
+
+Bots : l'app utilise le bot expert (anticipe la partie avant chaque pose, ~60 % de victoires contre le glouton) ; les simulations de l'onglet Stats utilisent le glouton (rapide).
 
 Limites connues : le paiement des couleurs est automatique ; ERU-2 à ERU-5 paraissent faibles ; le Lobbying n'est presque jamais joué.
 

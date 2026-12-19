@@ -19,7 +19,7 @@
       "alteration": "jeton Alteration (cube gris) du niveau de base = nb de cartes bleues, au moins 1 (proposition Z22)",
       "module": "carte Structure du dessus de la pioche, posée gratuitement côté Revenu (proposition Z19)",
       "joker": "carte joker couleur",
-      "spirale_orange/jaune/blanche": "Énergie : 1 spirale = 1 Énergie, sert à payer les Missions (proposition Z18)",
+      "spirale_orange/jaune/blanche": "Puissance Altération : N spirales = 1 jeton Altération de niveau N (icônes officielles Puissance_niv1-4)",
       "conversion": "transformer 1 ressource en une autre (proposition Z24)",
       "pv": "points de victoire (etoile)"
     },

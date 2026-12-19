@@ -588,7 +588,10 @@ function appliquerGain(etat, j, gain, source = 'autres') {
     else if (k === 'diamant') joueur.diamant += v;
     else if (k === 'pv') ajouterPV(joueur, v, source);
     else if (k === 'pvFin') joueur.pvFin += v;
-    else if (k.startsWith('spirale_')) { joueur.spirales[k.slice(8)] += v; joueur.energie += v; }
+    else if (k.startsWith('spirale_')) { // Puissance Altération : v spirales = 1 jeton de niveau v
+      joueur.spirales[k.slice(8)] += v;
+      const n = piocherAlteration(etat, Math.min(5, v)); if (n) joueur.alterations.push(n);
+    }
     else if (k === 'energie') joueur.energie += v;
     else if (k === 'alteration') {
       const base = Math.max(1, Math.min(5, nbCartes(joueur, 'bleu')));

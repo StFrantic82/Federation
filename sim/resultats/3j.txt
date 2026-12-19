@@ -1,90 +1,90 @@
 
-=== 120 parties à 3 joueurs, bots glouton (136.3 s) ===
+=== 100 parties à 3 joueurs, bots glouton (104.8 s) ===
 
-Score moyen : 74.5 PV  (min 36, max 115)
-Écart moyen 1er-2e : 13.7 PV
-Victoires par place : J1 33.3 % · J2 30.0 % · J3 36.7 %
+Score moyen : 84.8 PV  (min 47, max 131)
+Écart moyen 1er-2e : 14.0 PV
+Victoires par place : J1 26.0 % · J2 33.0 % · J3 41.0 %
 
 Origine des PV (moyenne par joueur) :
   grandsProjets  15.3
-  diamants       11.2
-  marche         10.4
-  lois           10.0
-  intrigues      9.8
-  structures     7.9
-  missions       5.9
-  alterations    3.4
-  autres         0.4
+  lois           12.1
+  diamants       12.0
+  marche         11.6
+  intrigues      10.7
+  missions       8.1
+  structures     8.0
+  alterations    5.4
+  autres         1.2
   assistant      0.2
 
-Ambassadeurs : mission 14.7 %, vote 85.3 %
-Hors Sénat par partie : Présidence 2.3, Intrigue 3.1
-Par joueur et par partie : missions retournées 2.3, assistants 69.4 %
-Jetons Altération posés sur un Ambassadeur : 0.2 par joueur · Énergie restante : 0.8
-Actions Mission/bonus par joueur : missionFace 1.33 · missionA 0.80 · joker 0.64 · missionB 0.14 · missionC 0.03 · lobbying 0.01
+Ambassadeurs : mission 30.5 %, vote 69.5 %
+Hors Sénat par partie : Présidence 1.9, Intrigue 2.9
+Par joueur et par partie : missions retournées 4.0, assistants 67.3 %
+Jetons Altération posés sur un Ambassadeur : 0.1 par joueur · Énergie restante : 0.0
+Actions Mission/bonus par joueur : missionA 0.65 · missionFace 3.17 · joker 0.73 · missionC 0.07 · missionB 0.07 · lobbying 0.01
 
 Côtés choisis par carte (haut / bas / défausse) :
-  ALT-1   prise   174 fois · haut  71.8 % · bas  28.2 % · défausse   0.0 % · prise par le gagnant 26.4 %
-  ALT-2   prise   114 fois · haut   7.0 % · bas  93.0 % · défausse   0.0 % · prise par le gagnant 35.1 %
-  ALT-3   prise   197 fois · haut  87.3 % · bas  12.7 % · défausse   0.0 % · prise par le gagnant 25.9 %
-  ALT-4   prise   118 fois · haut  72.9 % · bas  27.1 % · défausse   0.0 % · prise par le gagnant 22.0 %
-  ERU-1   prise    61 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 44.3 %
-  ERU-2   prise    22 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 22.7 %
-  ERU-3   prise     8 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 37.5 %
-  ERU-4   prise     7 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 14.3 %
-  ERU-5   prise     7 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 28.6 %
-  ERU-6   prise    25 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 28.0 %
-  ERU-7   prise    13 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 30.8 %
-  ERU-8   prise    80 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 40.0 %
-  ERU-9   prise    72 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 29.2 %
-  ERU-10  prise    48 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 27.1 %
-  ERU-11  prise    51 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 33.3 %
-  ERU-12  prise    63 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 34.9 %
-  MAR-1   prise     8 fois · haut  12.5 % · bas  87.5 % · défausse   0.0 % · prise par le gagnant 37.5 %
-  MAR-2   prise    75 fois · haut   1.3 % · bas  98.7 % · défausse   0.0 % · prise par le gagnant 34.7 %
-  MAR-3   prise    78 fois · haut   5.1 % · bas  94.9 % · défausse   0.0 % · prise par le gagnant 34.6 %
-  MAR-4   prise    56 fois · haut   5.4 % · bas  94.6 % · défausse   0.0 % · prise par le gagnant 25.0 %
-  MAR-5   prise    80 fois · haut   0.0 % · bas 100.0 % · défausse   0.0 % · prise par le gagnant 42.5 %
-  MAR-6   prise     5 fois · haut  60.0 % · bas  40.0 % · défausse   0.0 % · prise par le gagnant 20.0 %
-  MAR-7   prise     7 fois · haut  42.9 % · bas  57.1 % · défausse   0.0 % · prise par le gagnant 42.9 %
-  MAR-8   prise    62 fois · haut   0.0 % · bas 100.0 % · défausse   0.0 % · prise par le gagnant 30.6 %
-  MAR-9   prise    78 fois · haut   2.6 % · bas  97.4 % · défausse   0.0 % · prise par le gagnant 39.7 %
-  MAR-10  prise    61 fois · haut   0.0 % · bas 100.0 % · défausse   0.0 % · prise par le gagnant 39.3 %
-  MAR-11  prise     6 fois · haut  33.3 % · bas  66.7 % · défausse   0.0 % · prise par le gagnant 50.0 %
-  MAR-12  prise    64 fois · haut   1.6 % · bas  98.4 % · défausse   0.0 % · prise par le gagnant 31.3 %
-  MIN-1   prise    62 fois · haut   8.1 % · bas  91.9 % · défausse   0.0 % · prise par le gagnant 40.3 %
-  MIN-2   prise    20 fois · haut  85.0 % · bas  15.0 % · défausse   0.0 % · prise par le gagnant 30.0 %
-  MIN-3   prise    66 fois · haut   0.0 % · bas 100.0 % · défausse   0.0 % · prise par le gagnant 21.2 %
-  MIN-4   prise    69 fois · haut   2.9 % · bas  97.1 % · défausse   0.0 % · prise par le gagnant 29.0 %
-  MIN-5   prise    31 fois · haut  58.1 % · bas  41.9 % · défausse   0.0 % · prise par le gagnant 32.3 %
-  MIN-6   prise    67 fois · haut   1.5 % · bas  98.5 % · défausse   0.0 % · prise par le gagnant 31.3 %
-  MIN-7   prise    32 fois · haut   6.3 % · bas  93.8 % · défausse   0.0 % · prise par le gagnant 18.8 %
-  MIN-8   prise    34 fois · haut  32.4 % · bas  67.6 % · défausse   0.0 % · prise par le gagnant 20.6 %
-  MIN-9   prise    64 fois · haut   1.6 % · bas  98.4 % · défausse   0.0 % · prise par le gagnant 28.1 %
-  MIN-10  prise    63 fois · haut   7.9 % · bas  92.1 % · défausse   0.0 % · prise par le gagnant 30.2 %
-  MIN-11  prise    48 fois · haut   6.3 % · bas  93.8 % · défausse   0.0 % · prise par le gagnant 35.4 %
-  MIN-12  prise    33 fois · haut  57.6 % · bas  42.4 % · défausse   0.0 % · prise par le gagnant 30.3 %
-  SEN-1   prise    27 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 59.3 %
-  SEN-2   prise    32 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 31.3 %
-  SEN-3   prise    49 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 32.7 %
-  SEN-4   prise    53 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 17.0 %
-  SEN-5   prise    67 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 32.8 %
-  SEN-6   prise    49 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 22.4 %
-  SEN-7   prise    42 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 26.2 %
-  SEN-8   prise    76 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 35.5 %
-  SEN-9   prise    70 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 31.4 %
-  SEN-10  prise    78 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 30.8 %
-  SEN-11  prise    78 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 32.1 %
-  SEN-12  prise    70 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 22.9 %
-  STR-1   prise    26 fois · haut   0.0 % · bas 100.0 % · défausse   0.0 % · prise par le gagnant 23.1 %
-  STR-2   prise    76 fois · haut  97.4 % · bas   2.6 % · défausse   0.0 % · prise par le gagnant 40.8 %
-  STR-3   prise    68 fois · haut  80.9 % · bas  19.1 % · défausse   0.0 % · prise par le gagnant 44.1 %
-  STR-4   prise    46 fois · haut  65.2 % · bas  34.8 % · défausse   0.0 % · prise par le gagnant 26.1 %
-  STR-5   prise    58 fois · haut  89.7 % · bas  10.3 % · défausse   0.0 % · prise par le gagnant 41.4 %
-  STR-6   prise    63 fois · haut  96.8 % · bas   3.2 % · défausse   0.0 % · prise par le gagnant 36.5 %
-  STR-7   prise    69 fois · haut   0.0 % · bas 100.0 % · défausse   0.0 % · prise par le gagnant 37.7 %
-  STR-8   prise    72 fois · haut  72.2 % · bas  27.8 % · défausse   0.0 % · prise par le gagnant 47.2 %
-  STR-9   prise    63 fois · haut  33.3 % · bas  66.7 % · défausse   0.0 % · prise par le gagnant 41.3 %
-  STR-10  prise    72 fois · haut   6.9 % · bas  93.1 % · défausse   0.0 % · prise par le gagnant 33.3 %
-  STR-11  prise    66 fois · haut  43.9 % · bas  56.1 % · défausse   0.0 % · prise par le gagnant 30.3 %
-  STR-12  prise    71 fois · haut   1.4 % · bas  98.6 % · défausse   0.0 % · prise par le gagnant 63.4 %
+  ALT-1   prise   149 fois · haut  59.1 % · bas  40.9 % · défausse   0.0 % · prise par le gagnant 28.9 %
+  ALT-2   prise   113 fois · haut   4.4 % · bas  95.6 % · défausse   0.0 % · prise par le gagnant 28.3 %
+  ALT-3   prise   161 fois · haut  69.6 % · bas  30.4 % · défausse   0.0 % · prise par le gagnant 29.2 %
+  ALT-4   prise   123 fois · haut  48.0 % · bas  52.0 % · défausse   0.0 % · prise par le gagnant 22.8 %
+  ERU-1   prise     5 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 40.0 %
+  ERU-2   prise    34 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 17.6 %
+  ERU-3   prise    10 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 20.0 %
+  ERU-4   prise    11 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 63.6 %
+  ERU-5   prise    11 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 18.2 %
+  ERU-6   prise    12 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 50.0 %
+  ERU-7   prise    11 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 36.4 %
+  ERU-8   prise    61 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 47.5 %
+  ERU-9   prise    59 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 45.8 %
+  ERU-10  prise    39 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 33.3 %
+  ERU-11  prise    33 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 24.2 %
+  ERU-12  prise    17 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 17.6 %
+  MAR-1   prise    15 fois · haut   0.0 % · bas 100.0 % · défausse   0.0 % · prise par le gagnant 53.3 %
+  MAR-2   prise    61 fois · haut   1.6 % · bas  98.4 % · défausse   0.0 % · prise par le gagnant 26.2 %
+  MAR-3   prise    65 fois · haut   1.5 % · bas  98.5 % · défausse   0.0 % · prise par le gagnant 35.4 %
+  MAR-4   prise    45 fois · haut   2.2 % · bas  97.8 % · défausse   0.0 % · prise par le gagnant 26.7 %
+  MAR-5   prise    69 fois · haut   0.0 % · bas 100.0 % · défausse   0.0 % · prise par le gagnant 53.6 %
+  MAR-6   prise    11 fois · haut  27.3 % · bas  72.7 % · défausse   0.0 % · prise par le gagnant 9.1 %
+  MAR-7   prise    11 fois · haut   9.1 % · bas  90.9 % · défausse   0.0 % · prise par le gagnant 27.3 %
+  MAR-8   prise    52 fois · haut   0.0 % · bas 100.0 % · défausse   0.0 % · prise par le gagnant 36.5 %
+  MAR-9   prise    66 fois · haut   3.0 % · bas  97.0 % · défausse   0.0 % · prise par le gagnant 39.4 %
+  MAR-10  prise    54 fois · haut   0.0 % · bas 100.0 % · défausse   0.0 % · prise par le gagnant 20.4 %
+  MAR-11  prise    15 fois · haut  33.3 % · bas  66.7 % · défausse   0.0 % · prise par le gagnant 60.0 %
+  MAR-12  prise    51 fois · haut   2.0 % · bas  98.0 % · défausse   0.0 % · prise par le gagnant 29.4 %
+  MIN-1   prise    52 fois · haut   9.6 % · bas  90.4 % · défausse   0.0 % · prise par le gagnant 25.0 %
+  MIN-2   prise    26 fois · haut  76.9 % · bas  23.1 % · défausse   0.0 % · prise par le gagnant 34.6 %
+  MIN-3   prise    54 fois · haut   3.7 % · bas  96.3 % · défausse   0.0 % · prise par le gagnant 27.8 %
+  MIN-4   prise    56 fois · haut   8.9 % · bas  91.1 % · défausse   0.0 % · prise par le gagnant 39.3 %
+  MIN-5   prise    37 fois · haut  54.1 % · bas  45.9 % · défausse   0.0 % · prise par le gagnant 32.4 %
+  MIN-6   prise    57 fois · haut   1.8 % · bas  98.2 % · défausse   0.0 % · prise par le gagnant 33.3 %
+  MIN-7   prise    34 fois · haut  14.7 % · bas  85.3 % · défausse   0.0 % · prise par le gagnant 23.5 %
+  MIN-8   prise    35 fois · haut  22.9 % · bas  77.1 % · défausse   0.0 % · prise par le gagnant 31.4 %
+  MIN-9   prise    53 fois · haut   5.7 % · bas  94.3 % · défausse   0.0 % · prise par le gagnant 39.6 %
+  MIN-10  prise    55 fois · haut  12.7 % · bas  87.3 % · défausse   0.0 % · prise par le gagnant 30.9 %
+  MIN-11  prise    56 fois · haut  12.5 % · bas  87.5 % · défausse   0.0 % · prise par le gagnant 21.4 %
+  MIN-12  prise    41 fois · haut  56.1 % · bas  43.9 % · défausse   0.0 % · prise par le gagnant 41.5 %
+  SEN-1   prise    34 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 35.3 %
+  SEN-2   prise    26 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 46.2 %
+  SEN-3   prise    32 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 40.6 %
+  SEN-4   prise    44 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 20.5 %
+  SEN-5   prise    40 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 27.5 %
+  SEN-6   prise    39 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 12.8 %
+  SEN-7   prise    36 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 47.2 %
+  SEN-8   prise    66 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 21.2 %
+  SEN-9   prise    60 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 40.0 %
+  SEN-10  prise    65 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 20.0 %
+  SEN-11  prise    67 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 25.4 %
+  SEN-12  prise    57 fois · haut 100.0 % · bas   0.0 % · défausse   0.0 % · prise par le gagnant 21.1 %
+  STR-1   prise    19 fois · haut   0.0 % · bas 100.0 % · défausse   0.0 % · prise par le gagnant 21.1 %
+  STR-2   prise    68 fois · haut  95.6 % · bas   4.4 % · défausse   0.0 % · prise par le gagnant 54.4 %
+  STR-3   prise    56 fois · haut  80.4 % · bas  19.6 % · défausse   0.0 % · prise par le gagnant 39.3 %
+  STR-4   prise    48 fois · haut  64.6 % · bas  35.4 % · défausse   0.0 % · prise par le gagnant 27.1 %
+  STR-5   prise    50 fois · haut  86.0 % · bas  14.0 % · défausse   0.0 % · prise par le gagnant 52.0 %
+  STR-6   prise    52 fois · haut  88.5 % · bas  11.5 % · défausse   0.0 % · prise par le gagnant 42.3 %
+  STR-7   prise    57 fois · haut   0.0 % · bas 100.0 % · défausse   0.0 % · prise par le gagnant 26.3 %
+  STR-8   prise    62 fois · haut  83.9 % · bas  16.1 % · défausse   0.0 % · prise par le gagnant 54.8 %
+  STR-9   prise    47 fois · haut  34.0 % · bas  66.0 % · défausse   0.0 % · prise par le gagnant 40.4 %
+  STR-10  prise    65 fois · haut   6.2 % · bas  93.8 % · défausse   0.0 % · prise par le gagnant 40.0 %
+  STR-11  prise    54 fois · haut  29.6 % · bas  70.4 % · défausse   0.0 % · prise par le gagnant 42.6 %
+  STR-12  prise    62 fois · haut   1.6 % · bas  98.4 % · défausse   0.0 % · prise par le gagnant 46.8 %

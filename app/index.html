@@ -28,8 +28,7 @@ header h1 small{font-size:15px;font-weight:400;color:var(--mute);margin-left:8px
 .onglet{color:var(--mute);text-decoration:none;padding:10px 14px;border-radius:10px;min-height:44px;display:flex;align-items:center}
 .onglet:hover,.onglet:focus-visible{color:var(--ink);outline:none;background:var(--pan2)}
 .onglet.on{color:#1a1405;background:var(--or);font-weight:600}
-body.regles #jeu,body.regles #joueurs,body.regles #etat,body.regles #nouvelle{display:none}
-body:not(.regles) #vueRegles{display:none}
+
 #etat b{color:var(--ink)}
 .btn{background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;text-align:left}
 .btn:hover,.btn:focus-visible{border-color:var(--or);outline:none}
@@ -37,9 +36,9 @@ body:not(.regles) #vueRegles{display:none}
 </style>
 <header>
   <h1>Fédération <small>Le Jeu de cartes · prototype</small></h1>
-  <nav id="onglets"><a href="#" class="onglet" data-vue="jeu">Jouer</a><a href="#regles" class="onglet" data-vue="regles">Règles et propositions</a></nav>
+  <nav id="onglets"><a href="#accueil" class="onglet" data-vue="accueil">Accueil</a><a href="#jeu" class="onglet" data-vue="jeu">Partie</a><a href="#regles" class="onglet" data-vue="regles">Règles</a><a href="#stats" class="onglet" data-vue="stats">Stats</a></nav>
   <div id="etat">Chargement…</div>
-  <button class="btn" id="nouvelle">Nouvelle partie</button>
+  
 </header>
 
 <style>
@@ -67,6 +66,12 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;
 #lois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .loi{border-radius:10px;padding:10px;background:#0c1330;border:1px solid var(--line)}
 </style>
+<section id="accueil">
+  <div class="acc-boite">
+    <p class="acc-sur">Le Jeu de cartes · prototype</p>
+    <div id="acc-choix"></div>
+  </div>
+</section>
 <main id="jeu">
   <section class="pan senat">
     <svg class="dome" viewBox="0 0 600 90" aria-hidden="true"><defs><linearGradient id="or" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#d9a441"/><stop offset="1" stop-color="#8a5a12"/></linearGradient></defs><path d="M20 88 A280 80 0 0 1 580 88" fill="none" stroke="url(#or)" stroke-width="3"/><path d="M70 88 A230 62 0 0 1 530 88" fill="none" stroke="url(#or)" stroke-width="1.5" opacity=".7"/><path d="M120 88 A180 44 0 0 1 480 88" fill="none" stroke="#5fe3ff" stroke-width="1.2" opacity=".6"/><line x1="551.1407148351577" y1="68.84739066241346" x2="493.18516525781365" y2="74.54140965466893" stroke="url(#or)" stroke-width="1.5"/><line x1="525.1666049839541" y1="51.00000000000001" x2="473.20508075688775" y2="62.0" stroke="url(#or)" stroke-width="1.5"/><line x1="483.84776310850236" y1="35.67409819219549" x2="441.4213562373095" y2="51.23044737829953" stroke="url(#or)" stroke-width="1.5"/><line x1="430.0" y1="23.914120119951548" x2="400.0" y2="42.966679003209194" stroke="url(#or)" stroke-width="1.5"/><line x1="367.29295172665536" y1="16.521488854608947" x2="351.76380902050414" y2="37.77185703296845" stroke="url(#or)" stroke-width="1.5"/><line x1="300.0" y1="14.0" x2="300.0" y2="36.0" stroke="url(#or)" stroke-width="1.5"/><line x1="232.70704827334464" y1="16.521488854608947" x2="248.23619097949586" y2="37.77185703296845" stroke="url(#or)" stroke-width="1.5"/><line x1="170.00000000000006" y1="23.914120119951534" x2="200.00000000000006" y2="42.96667900320919" stroke="url(#or)" stroke-width="1.5"/><line x1="116.15223689149767" y1="35.67409819219548" x2="158.57864376269052" y2="51.23044737829952" stroke="url(#or)" stroke-width="1.5"/><line x1="74.83339501604593" y1="51.00000000000001" x2="126.79491924311225" y2="62.0" stroke="url(#or)" stroke-width="1.5"/><line x1="48.85928516484228" y1="68.84739066241345" x2="106.81483474218635" y2="74.54140965466891" stroke="url(#or)" stroke-width="1.5"/><text x="300" y="80" text-anchor="middle" class="domeT">SÉNAT DE LA FÉDÉRATION</text></svg>
@@ -90,6 +95,7 @@ table.sc td,table.sc th{padding:4px 6px;border-bottom:1px solid var(--line);text
 table.sc td:first-child,table.sc th:first-child{text-align:left}
 </style>
   <section class="pan" id="action">
+    <button class="btn" id="annuler" title="Ctrl+Z">↶ Annuler mon dernier coup</button>
     <h3 id="titreAction">Bienvenue</h3>
     <p id="aide"></p>
     <div id="carteAct"></div>
@@ -148,11 +154,13 @@ table.sc td:first-child,table.sc th:first-child{text-align:left}
 .cartes figure{margin:0;width:120px}.cartes img{width:100%;border-radius:8px}
 .cartes figcaption{font-size:13px;color:var(--mute);text-align:center}
 </style>
+<section id="vueStats"><h1 class="grandT">Statistiques</h1><div id="contenuStats"></div></section>
 <section id="vueRegles"><h1 style="font-size:36px;margin:18px 0 4px">Règles de travail complétées</h1>
 <p style="color:var(--mute);margin:0 0 6px">Version du 19 décembre 2026 · chaque zone de flou porte une proposition, en bleu</p>
 <div id="contenuRegles">Chargement des règles…</div></section>
 
 <style>
+html{background:#050a1f}
 /* ===== Thème inspiré de Federation : espace profond, métal doré, hologrammes ===== */
 :root{--bg:#050a1f;--pan:#0b1433e6;--pan2:#122152;--ink:#eaf2ff;--mute:#93a6d6;--or:#e8b64a;--or2:#fff0b8;--holo:#5fe3ff;--line:#2a3d7a;
 --metal:linear-gradient(180deg,#fff0b8 0%,#e8b64a 35%,#9a6415 70%,#e8b64a 100%)}
@@ -220,6 +228,57 @@ table.sc th{font-family:Orbitron,Rajdhani,system-ui,sans-serif;font-size:12px}
 .amb img{width:100%;height:100%}
 .amb b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;color:#fff;text-shadow:0 0 4px #000}
 .amb i{position:absolute;bottom:-4px;left:50%;right:auto;transform:translateX(-50%);font-family:Orbitron,Rajdhani,system-ui,sans-serif;font-size:9px;letter-spacing:1px;background:var(--holo);color:#04122a;padding:1px 5px;border-radius:0;font-style:normal}
+</style>
+<style>
+/* ===== Couleurs de la couverture : turquoise lumineux, blanc, nuit bleue ===== */
+:root{--holo:#5fe6f0;--metal:linear-gradient(180deg,#ffffff 0%,#bff6fb 30%,#3cc7d8 65%,#127a92 100%);--or:#57d9e6;--or2:#e9fdff}
+.btn.prim,.onglet.on{background:var(--metal);color:#04263a}
+.pan::before{background:linear-gradient(180deg,#bff6fb,#2bb5c9 50%,#0f5f7a)}
+.pan{box-shadow:inset 0 0 0 1px #5fe6f055,inset 0 0 40px #5fe6f012}
+.btn{border-color:#5fe6f088}
+.lieu b,.rg,.pan h2,#vueRegles h2{color:#5fe6f0}
+.lieu{border-color:#5fe6f066}
+header{border-image:linear-gradient(90deg,#127a92,#bff6fb,#127a92) 1}
+.mis{background:linear-gradient(180deg,#fff2c0,#e8b64a)}
+#accueil,#jeu,#joueurs,#vueRegles,#vueStats,#etat{display:none}
+body[data-vue=accueil] #accueil{display:flex}
+body[data-vue=jeu] #jeu{display:grid}body[data-vue=jeu] #joueurs{display:grid}body[data-vue=jeu] #etat{display:block}
+body[data-vue=regles] #vueRegles,body[data-vue=stats] #vueStats{display:block}
+.acc-liens{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acc-liens .btn{text-decoration:none;text-align:center;color:var(--ink)}
+#annuler{float:right;padding:6px 12px;min-height:36px;font-size:14px;margin:-4px 0 6px 8px}
+#annuler:disabled{opacity:.35;cursor:default}
+#vueStats{max-width:1000px;margin:auto;padding:8px 18px 60px}
+.grandT{font-family:Orbitron,Rajdhani,system-ui,sans-serif;font-size:34px;letter-spacing:2px;margin:18px 0 6px;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+#vueStats h2{font-family:Orbitron,Rajdhani,system-ui,sans-serif;color:var(--holo);font-size:22px;margin:30px 0 10px}
+#vueStats h3{font-size:18px;margin:22px 0 8px;color:var(--or2)}
+.mute{color:var(--mute)}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.chiffres div{background:#0c1b45;padding:12px 14px;box-shadow:inset 0 0 0 1px #5fe6f044}
+.chiffres b{display:block;font-family:Orbitron,Rajdhani,system-ui,sans-serif;font-size:28px;color:var(--holo)}
+.chiffres span{color:var(--mute);font-size:14px}
+.barres{display:grid;gap:6px}
+.bl{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+.bb{height:14px;background:#0c1b45}.bb i{display:block;height:100%;background:linear-gradient(90deg,#127a92,#5fe6f0)}
+.bl b{text-align:right}
+table.st{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 12px}
+table.st td,table.st th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right}
+table.st td:first-child,table.st th:first-child{text-align:left}
+.simForm{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0}
+.simForm label{display:grid;gap:4px;color:var(--mute)}
+.simForm select{font:inherit;font-size:16px;background:#0c1b45;color:var(--ink);border:1px solid #5fe6f066;padding:8px 10px;min-height:44px}
+.prog{height:10px;background:#0c1b45;margin:10px 0 4px}.prog i{display:block;height:100%;background:var(--metal);transition:width .2s}
+@media(max-width:600px){.bl{grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.5em}}
+#accueil{min-height:calc(100vh - 72px);align-items:flex-end;justify-content:center;padding:24px 16px 40px;
+ background:linear-gradient(180deg,#05102800 40%,#051028e6 88%),url(img/ui/cover.jpg) center 12%/cover no-repeat}
+.acc-boite{width:min(560px,100%);background:#061634cc;backdrop-filter:blur(8px);padding:20px 22px;
+ clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px);
+ box-shadow:inset 0 0 0 2px #5fe6f099,0 0 40px #5fe6f044}
+.acc-sur{margin:0 0 12px;text-align:center;font-family:Orbitron,Rajdhani,system-ui,sans-serif;letter-spacing:3px;text-transform:uppercase;font-size:13px;color:#bff6fb}
+#acc-choix{display:grid;gap:10px}
+#acc-choix .btn{text-align:center;font-size:18px;color:var(--ink)}
+.colT{display:flex;align-items:center;gap:6px}.eruI{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 2px var(--cc),0 0 8px var(--cc)}
+.col h4{align-items:center}
+@media(min-width:900px){#accueil{min-height:calc(100vh - 72px)}}
 </style>
 <script type="module" src="js/app.js"></script>
 </body>

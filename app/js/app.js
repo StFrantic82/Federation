@@ -133,7 +133,7 @@ function rendreJoueurs() {
     const intr = i === HUMAIN ? j.intrigues.map(id => D.intrigues.find(x => x.id === id)).map(x => `${x.nom} (${x.texte})`).join(' ; ') : pl(j.intrigues.length, 'cachée', 'cachées');
     const cols = COULEURS.map(c => {
       const cartes = j.colonnes[c].map(k => `<div class="mini ${k.cote === 'bas' ? 'bas' : ''}" title="${descCarte(k.deck, k.id)}">${visuel(k.deck, k.id)}</div>`).join('');
-      return `<div class="col" style="--cc:var(--${c})"><h4><span>${NOM_COUL[c]}</span><span>${bannieres(j, c)} ${ban(c)}</span></h4><div class="pile">${cartes}</div></div>`;
+      return `<div class="col" style="--cc:var(--${c})"><h4><span class="colT">${c === 'gris' ? '' : `<img class="eruI" src="img/ui/erudit-${c}.png" alt="">`}${NOM_COUL[c]}</span><span>${bannieres(j, c)} ${ban(c)}</span></h4><div class="pile">${cartes}</div></div>`;
     }).join('');
     return `<article class="jr ${etat.etape?.joueur === i ? 'actif' : ''}" style="--c:${COUL_JOUEUR[i]}">
       <div class="jtete"><img class="jAmb" src="img/ui/amb-${AMB_JOUEUR[i]}-1.png" alt=""><h3>${nomJ(i)}</h3>
@@ -210,6 +210,7 @@ const TITRES = {
 };
 
 function rendreAction() {
+  $('annuler').disabled = !historique.length;
   const journal = etat.journal.slice(-14).reverse().map(l => `<div>${l}</div>`).join('');
   $('journal').innerHTML = journal;
   if (etat.fini) { rendreFin(); return; }
@@ -254,18 +255,25 @@ function rendreFin() {
   $('carteAct').innerHTML = `<table class="sc"><tr><th></th>${sc.map(s => `<th style="color:${COUL_JOUEUR[s.joueur]}">${nomJ(s.joueur)}</th>`).join('')}</tr>
     ${sources.map(k => `<tr><td>${noms[k] ?? k}</td>${sc.map(s => `<td>${s.detail[k] ?? 0}</td>`).join('')}</tr>`).join('')}
     <tr><th>Total</th>${sc.map(s => `<th>${s.total}</th>`).join('')}</tr></table>`;
-  $('choix').innerHTML = '<button class="btn prim" data-nouvelle="1">Rejouer</button>';
+  $('choix').innerHTML = '<button class="btn prim" data-nouvelle="1">Retour à l\'accueil</button>';
 }
 
 // ---------- Déroulement ----------
+let generation = 0;           // annule les coups de bot en attente après un « Annuler »
+let historique = [];          // états avant chacun de vos coups
+let statsEnregistree = false;
+
 function boucle() {
   rendre();
   sauver();
+  if (etat?.fini && !statsEnregistree) { statsEnregistree = true; enregistrerPartie(); }
   if (!etat || etat.fini || enAttente) return;
   if (etat.etape.joueur !== HUMAIN) {
     enAttente = true;
+    const g = generation;
     setTimeout(() => {
       enAttente = false;
+      if (g !== generation) return;
       if (!etat || etat.fini || etat.etape.joueur === HUMAIN) return boucle();
       appliquer(etat, bot(etat));
       boucle();
@@ -273,18 +281,37 @@ function boucle() {
   }
 }
 
+function photo() { const { donnees: _d, ...r } = etat; return JSON.stringify(r); }
+
 function jouer(a) {
   if (!etat || etat.fini || etat.etape.joueur !== HUMAIN) return;
+  historique.push(photo());
+  if (historique.length > 60) historique.shift();
   appliquer(etat, a);
   selection = null;
   boucle();
 }
 
+function annuler() {
+  if (!historique.length) return;
+  generation++;
+  enAttente = false;
+  etat = { ...JSON.parse(historique.pop()), donnees };
+  statsEnregistree = etat.fini;
+  selection = null;
+  boucle();
+}
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && vue() === 'jeu') { e.preventDefault(); annuler(); } });
+
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button');
   if (!b) return;
-  if (b.dataset.nouvelle || b.id === 'nouvelle') return ecranDebut();
+  if (b.dataset.nouvelle || b.id === 'nouvelle') { location.hash = '#accueil'; return; }
+  if (b.id === 'annuler') return annuler();
   if (b.dataset.nb) return demarrer(Number(b.dataset.nb));
+  if (b.dataset.reprendre) { location.hash = '#jeu'; return; }
+  if (b.dataset.simuler) return lancerSimulation();
+  if (b.dataset.effacer) { try { localStorage.removeItem('federation-parties'); } catch {} return rendreStats(); }
   if (b.dataset.a) return jouer(JSON.parse(b.dataset.a));
   if (b.dataset.case && etat && !etat.fini && etat.etape.type === 'placement' && etat.etape.joueur === HUMAIN) {
     const id = b.dataset.case;
@@ -295,13 +322,24 @@ document.addEventListener('click', ev => {
   }
 });
 
-// ---------- Onglets ----------
+// ---------- Vues : #accueil, #jeu, #regles, #stats ----------
+function vue() {
+  const h = location.hash;
+  if (h === '#regles' || /^#(z\d+|s\d+|recap)$/.test(h)) return 'regles';
+  if (h === '#stats') return 'stats';
+  if (h === '#jeu' && etat) return 'jeu';
+  if (h === '#accueil' || !etat) return 'accueil';
+  return 'jeu';
+}
 let reglesChargees = false;
 async function montrerVue() {
-  const regles = location.hash === '#regles' || location.hash.startsWith('#z') || location.hash.startsWith('#s') || location.hash === '#recap';
-  document.body.classList.toggle('regles', regles);
-  for (const a of document.querySelectorAll('.onglet')) a.classList.toggle('on', (a.dataset.vue === 'regles') === regles);
-  if (regles && !reglesChargees) {
+  const v = vue();
+  document.body.dataset.vue = v;
+  for (const a of document.querySelectorAll('.onglet')) a.classList.toggle('on', a.dataset.vue === v);
+  if (v === 'accueil') rendreAccueil();
+  if (v === 'stats') rendreStats();
+  if (v === 'jeu') rendre();
+  if (v === 'regles' && !reglesChargees) {
     reglesChargees = true;
     try {
       const html = await fetch('regles.html').then(r => r.text());
@@ -312,25 +350,140 @@ async function montrerVue() {
       if (location.hash !== '#regles') document.getElementById(location.hash.slice(1))?.scrollIntoView();
     } catch { $('contenuRegles').textContent = 'Impossible de charger les règles.'; }
   }
-  if (!regles) window.scrollTo(0, 0);
+  if (v !== 'regles' || location.hash === '#regles') window.scrollTo(0, 0);
 }
 addEventListener('hashchange', montrerVue);
-montrerVue();
 
-function ecranDebut() {
-  $('titreAction').textContent = 'Nouvelle partie';
-  $('aide').textContent = 'Vous affrontez des bots qui anticipent la fin de la partie avant chaque pose d\'Ambassadeur.';
-  $('carteAct').innerHTML = '';
-  $('choix').innerHTML = [2, 3, 4].map(n =>
-    `<button class="btn ${n === 3 ? 'prim' : ''}" data-nb="${n}">${n} joueurs · contre ${pl(n - 1, 'bot', 'bots')}</button>`).join('')
-    + `<a class="btn" href="#regles" style="text-decoration:none;display:block">Lire les règles et les propositions pour les zones de flou</a>`;
+function rendreAccueil() {
+  const enCours = etat && !etat.fini;
+  $('acc-choix').innerHTML = (enCours ? `<button class="btn prim" data-reprendre="1">Reprendre la partie en cours (manche ${etat.manche}/${etat.nbManches})</button>` : '')
+    + [2, 3, 4].map(n => `<button class="btn ${!enCours && n === 3 ? 'prim' : ''}" data-nb="${n}">Nouvelle partie à ${n} · contre ${pl(n - 1, 'bot', 'bots')}</button>`).join('')
+    + `<div class="acc-liens"><a class="btn" href="#regles">Règles et propositions</a><a class="btn" href="#stats">Statistiques</a></div>`;
 }
 
 function demarrer(nb) {
   etat = nouvellePartie(donnees, { joueurs: nb, graine: Date.now() });
   bot = creerBotExpert();
   selection = null;
+  historique = [];
+  statsEnregistree = false;
+  generation++;
+  enAttente = false;
+  if (location.hash === '#jeu') montrerVue(); else location.hash = '#jeu';
   boucle();
+}
+
+// ---------- Statistiques : vos parties ----------
+function lireParties() { try { return JSON.parse(localStorage.getItem('federation-parties')) ?? []; } catch { return []; } }
+function enregistrerPartie() {
+  const moi = etat.scores.find(s => s.joueur === HUMAIN);
+  const rang = 1 + etat.scores.filter(s => s.total > moi.total).length;
+  const p = lireParties();
+  p.push({ date: new Date().toLocaleDateString('fr-FR'), nb: etat.nbJoueurs, score: moi.total, rang, gagne: etat.gagnants.includes(HUMAIN), detail: moi.detail,
+    meilleurBot: Math.max(...etat.scores.filter(s => s.joueur !== HUMAIN).map(s => s.total)) });
+  try { localStorage.setItem('federation-parties', JSON.stringify(p.slice(-200))); } catch {}
+}
+
+const NOMS_SRC = { grandsProjets: 'Grands Projets', marche: 'Marché', lois: 'Lois', intrigues: 'Intrigues', diamants: 'Diamants restants', structures: 'Structures', missions: 'Missions', alterations: 'Altérations', assistant: 'Assistant', autres: 'Autres' };
+const pc = (x, t) => t ? `${Math.round(100 * x / t)} %` : '—';
+const moy = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+function barres(lignes, max) {
+  return `<div class="barres">${lignes.map(([l, v, txt]) => `<div class="bl"><span>${l}</span><div class="bb"><i style="width:${max ? Math.max(1, 100 * v / max) : 0}%"></i></div><b>${txt ?? v}</b></div>`).join('')}</div>`;
+}
+
+function rendreStats() {
+  const p = lireParties();
+  let h = '<h2>Vos parties contre les bots</h2>';
+  if (!p.length) h += '<p class="mute">Aucune partie terminée pour l\'instant. Vos statistiques apparaîtront ici (elles restent dans ce navigateur).</p>';
+  else {
+    const v = p.filter(x => x.gagne).length;
+    const src = {};
+    for (const x of p) for (const [k, n] of Object.entries(x.detail)) src[k] = (src[k] ?? 0) + n;
+    const parNb = [2, 3, 4].map(n => { const q = p.filter(x => x.nb === n); return [n, q]; }).filter(([, q]) => q.length);
+    h += `<div class="chiffres">
+      <div><b>${p.length}</b><span>parties</span></div>
+      <div><b>${pc(v, p.length)}</b><span>de victoires</span></div>
+      <div><b>${moy(p.map(x => x.score)).toFixed(0)}</b><span>PV en moyenne</span></div>
+      <div><b>${Math.max(...p.map(x => x.score))}</b><span>meilleur score</span></div></div>
+      <h3>Par nombre de joueurs</h3>
+      <table class="st"><tr><th>Joueurs</th><th>Parties</th><th>Victoires</th><th>Score moyen</th><th>Meilleur bot (moyenne)</th></tr>
+      ${parNb.map(([n, q]) => `<tr><td>${n}</td><td>${q.length}</td><td>${pc(q.filter(x => x.gagne).length, q.length)}</td><td>${moy(q.map(x => x.score)).toFixed(1)}</td><td>${moy(q.map(x => x.meilleurBot)).toFixed(1)}</td></tr>`).join('')}</table>
+      <h3>D'où viennent vos PV (moyenne par partie)</h3>
+      ${barres(Object.entries(src).sort((a, b) => b[1] - a[1]).map(([k, n]) => [NOMS_SRC[k] ?? k, n / p.length, (n / p.length).toFixed(1)]), Math.max(...Object.values(src)) / p.length)}
+      <h3>Dernières parties</h3>
+      <table class="st"><tr><th>Date</th><th>Joueurs</th><th>Score</th><th>Place</th></tr>
+      ${p.slice(-10).reverse().map(x => `<tr><td>${x.date}</td><td>${x.nb}</td><td>${x.score}</td><td>${x.gagne ? 'Victoire' : x.rang + 'e'}</td></tr>`).join('')}</table>
+      <button class="btn" data-effacer="1">Effacer mes statistiques</button>`;
+  }
+  h += `<h2>Simuler des parties entre bots</h2>
+    <p class="mute">Des bots jouent entre eux pour mesurer l'équilibre du jeu avec les valeurs actuelles des cartes et des propositions. Les simulations utilisent une version rapide des bots (environ 1 seconde par partie).</p>
+    <div class="simForm">
+      <label>Joueurs <select id="simNb"><option>2</option><option selected>3</option><option>4</option></select></label>
+      <label>Parties <select id="simParties"><option>20</option><option selected>50</option><option>100</option><option>300</option></select></label>
+      <button class="btn prim" data-simuler="1" id="simGo">Lancer la simulation</button>
+    </div>
+    <div id="simProgres"></div><div id="simResultats">${derniereSim ? resultatsSim(derniereSim) : ''}</div>`;
+  $('contenuStats').innerHTML = h;
+}
+
+// ---------- Statistiques : simulation ----------
+let worker = null, derniereSim = null;
+function lancerSimulation() {
+  const nb = Number($('simNb').value), parties = Number($('simParties').value);
+  worker?.terminate();
+  worker = new Worker(new URL('./sim-worker.js', import.meta.url), { type: 'module' });
+  $('simGo').disabled = true;
+  $('simProgres').innerHTML = `<div class="prog"><i style="width:0%"></i></div><p class="mute" id="simTxt">Démarrage…</p>`;
+  worker.onmessage = ({ data }) => {
+    const st = data.st;
+    if (data.type === 'progres') {
+      const i = document.querySelector('#simProgres .prog i'); if (i) i.style.width = `${100 * data.fait / parties}%`;
+      const t = $('simTxt'); if (t) t.textContent = `${data.fait} / ${parties} parties`;
+      if (data.fait % 5 === 0 || data.fait === parties) $('simResultats').innerHTML = resultatsSim(st);
+    } else {
+      derniereSim = st;
+      $('simResultats').innerHTML = resultatsSim(st);
+      $('simGo').disabled = false;
+      worker.terminate(); worker = null;
+    }
+  };
+  worker.onerror = e => { $('simProgres').innerHTML = `<p class="mute">Erreur de simulation : ${e.message ?? 'inconnue'}</p>`; $('simGo').disabled = false; };
+  worker.postMessage({ nb, parties, graine: Date.now() % 100000 });
+}
+
+function resultatsSim(st) {
+  const n = st.scores.length, P = st.parties;
+  if (!P) return '';
+  const src = Object.entries(st.sources).sort((a, b) => b[1] - a[1]);
+  const faces = st.faces.mission + st.faces.vote;
+  const cartes = Object.entries(st.cotes).sort((a, b) => a[0].localeCompare(b[0], 'fr', { numeric: true }));
+  const L = donnees.provisoire.lois;
+  return `<h3>${P} parties à ${st.nb} joueurs</h3>
+    <div class="chiffres">
+      <div><b>${moy(st.scores).toFixed(0)}</b><span>PV en moyenne (${Math.min(...st.scores)} à ${Math.max(...st.scores)})</span></div>
+      <div><b>${moy(st.ecarts).toFixed(1)}</b><span>PV d'écart entre 1er et 2e</span></div>
+      <div><b>${(st.missions / n).toFixed(1)}</b><span>Missions retournées par joueur</span></div>
+      <div><b>${pc(st.faces.vote, faces)}</b><span>d'Ambassadeurs face Vote</span></div></div>
+    <h3>Victoires selon la place autour de la table</h3>
+    ${barres(st.victoires.map((v, i) => [`${i + 1}${i ? 'e' : 'er'} joueur`, v, pc(v, P)]), Math.max(...st.victoires))}
+    <h3>Origine des PV (moyenne par joueur)</h3>
+    ${barres(src.map(([k, v]) => [NOMS_SRC[k] ?? k, v / n, (v / n).toFixed(1)]), src.length ? src[0][1] / n : 0)}
+    <h3>Comportements</h3>
+    <table class="st">
+      <tr><td>Présidence prise par partie</td><td>${(st.hors.presidence / P).toFixed(1)}</td></tr>
+      <tr><td>Intrigues prises par partie</td><td>${(st.hors.intrigue / P).toFixed(1)}</td></tr>
+      <tr><td>Joueurs qui recrutent un Assistant IA</td><td>${pc(st.assistants, n)}</td></tr>
+      <tr><td>Jetons Altération posés sur un Ambassadeur (par joueur)</td><td>${(st.alterationsPosees / n).toFixed(1)}</td></tr>
+      <tr><td>Cartes dans le tableau en fin de partie (par joueur)</td><td>${(st.cartesJoueur / n).toFixed(1)}</td></tr>
+      ${Object.entries(st.bonus).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${{ missionFace: 'Missions par la face Mission', missionA: 'Missions A achetées (Diamants)', missionB: 'Missions B achetées (Diamants)', missionC: 'Missions C achetées (Diamants)', joker: 'Jokers achetés (4 Diamants)', conversion: 'Conversions achetées', lobbying: 'Lobbying' }[k] ?? k} (par joueur)</td><td>${(v / n).toFixed(2)}</td></tr>`).join('')}
+    </table>
+    <h3>Lois adoptées</h3>
+    ${barres(Object.entries(st.lois).sort((a, b) => b[1] - a[1]).map(([id, v]) => [L.find(l => l.id === id)?.texte ?? id, v, `${v}`]), Math.max(1, ...Object.values(st.lois)))}
+    <h3>Les cartes</h3>
+    <p class="mute">Combien de fois chaque carte est prise, quelle moitié est choisie, et quelle part des cartes jouées l'a été par le gagnant de la partie.</p>
+    <div class="scroll"><table class="st cartesSt"><tr><th>Carte</th><th>Prise</th><th>Haut</th><th>Bas</th><th>Défausse</th><th>Par le gagnant</th></tr>
+    ${cartes.map(([id, c]) => { const t = c.haut + c.bas + c.defausse; const g = st.cartesGagnants[id] ?? 0; return `<tr><td>${id}</td><td>${t}</td><td>${pc(c.haut, t)}</td><td>${pc(c.bas, t)}</td><td>${pc(c.defausse, t)}</td><td>${pc(g, c.haut + c.bas)}</td></tr>`; }).join('')}
+    </table></div>`;
 }
 
 // Garde la partie lors d'une mise à jour de la page
@@ -341,11 +494,13 @@ function sauver() {
 function snapshot() {
   if (!etat) return {};
   const { donnees: _d, ...reste } = etat;
-  return { etat: reste };
+  return { etat: reste, historique: historique.slice(-10) };
 }
 function restaurer(d) {
   if (!d?.etat) return false;
   etat = { ...d.etat, donnees };
+  historique = d.historique ?? [];
+  statsEnregistree = etat.fini;
   bot = creerBotExpert();
   return true;
 }
@@ -355,8 +510,9 @@ async function start(hot) {
   donnees = { cartes, provisoire };
   let d = hot;
   if (!d?.etat) { try { d = JSON.parse(sessionStorage.getItem('federation')); } catch { d = null; } }
-  if (restaurer(d)) boucle();
-  else { $('etat').textContent = 'Prêt à jouer.'; ecranDebut(); }
+  restaurer(d);
+  montrerVue();
+  if (etat) boucle();
 }
 window.claude?.hot?.snapshot?.(() => snapshot());
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});

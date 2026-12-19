@@ -33,12 +33,7 @@
       "B": 2,
       "C": 3
     },
-    "_Z18": "spirales = Énergie ; une Mission coûte de l'Énergie",
-    "coutMissionEnergie": {
-      "A": 1,
-      "B": 2,
-      "C": 3
-    },
+    "_Z18": "spirales = Puissance Altération (icônes officielles « Puissance_niv1-4 ») : N spirales = 1 jeton Altération de niveau N",
     "coutJokerDiamants": 4,
     "coutConversionDiamants": 1,
     "_Z10": "action à 3 Diamants de la règle, proposée à 2 Diamants : Lobbying, +1 voix sur un de ses Ambassadeurs face Vote",
@@ -120,23 +115,21 @@
   "alterationEffet": "Z21 : posé avec un Ambassadeur côté Vote, la valeur de vote devient le niveau du jeton (jeton défaussé). Z22 : le cube gris donne un jeton du niveau de base (nombre de cartes bleues, au moins 1).",
   "missions": {
     "A": {
-      "texte": "Gagne 3 ressources au choix et 2 PV",
+      "texte": "Gagne 2 ressources au choix",
       "effet": {
-        "ressourceAuChoix": 3,
-        "pv": 2
+        "ressourceAuChoix": 2
       }
     },
     "B": {
-      "texte": "Gagne 3 Diamants et 3 PV",
+      "texte": "Gagne 2 Diamants",
       "effet": {
-        "diamant": 3,
-        "pv": 3
+        "diamant": 2
       }
     },
     "C": {
-      "texte": "10 PV en fin de partie",
+      "texte": "5 PV en fin de partie",
       "effet": {
-        "pvFin": 10
+        "pvFin": 5
       }
     }
   },
@@ -160,7 +153,7 @@
       "bannieres": 0,
       "effet": {
         "diamant": 1,
-        "energie": 1
+        "alterationNiveau": 2
       }
     },
     {
@@ -174,7 +167,7 @@
       "id": "SEN-5",
       "bannieres": 1,
       "effet": {
-        "energie": 1
+        "alterationNiveau": 1
       }
     },
     {
@@ -202,7 +195,7 @@
       "id": "SEN-9",
       "bannieres": 2,
       "effet": {
-        "energie": 1
+        "alterationNiveau": 1
       }
     },
     {
@@ -301,18 +294,18 @@
       },
       {
         "id": "AIA-5",
-        "nom": "Pilote",
-        "texte": "Fin de manche : 1 / 2 / 3 Énergie",
+        "nom": "Négociante",
+        "texte": "Fin de manche : 1 / 2 / 3 PV",
         "type": "revenuManche",
         "paliers": [
           {
-            "energie": 1
+            "pv": 1
           },
           {
-            "energie": 2
+            "pv": 2
           },
           {
-            "energie": 3
+            "pv": 3
           }
         ]
       },

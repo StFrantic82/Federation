@@ -140,10 +140,10 @@ a(L('1 plateau central (le Sénat) et 4 plateaux personnels',
     '20 cartes joker, 4 cartes Présidence du Sénat, 6 cartes Assistant IA, 6 cartes Intrigue, 10 tuiles Lois',
     '3 pions Ambassadeur par joueur (1, 1 et 2 voix), 1 marqueur Présidente du Sénat',
     '24 jetons Altération (8 de niveau 1, puis 4 de chaque niveau de 2 à 5)',
-    'Jetons Mission A, B et C, jetons Diamant, jetons Ressource (rose, vert, bleu), jetons Énergie'))
-a(PROP('Flou', 'Quantités', 'Les Diamants, les ressources et l\'Énergie sont <b>illimités</b>. Si un stock manque, on note la quantité. '
+    'Jetons Mission A, B et C, jetons Diamant, jetons Ressource (rose, vert, bleu)'))
+a(PROP('Flou', 'Quantités', 'Les Diamants et les ressources sont <b>illimités</b>. Si un stock manque, on note la quantité. '
        'On utilise <b>6 Assistants IA</b> (voir section 6).', 'les simulations ne montrent pas de besoin de limiter ces stocks.',
-       court='Diamants, ressources, Énergie illimités ; 6 Assistants IA.'))
+       court='Diamants et ressources illimités ; 6 Assistants IA.'))
 a(PROP('Flou', 'Plateaux', '<b>Plateau central</b> : le Sénat (3 rangées × 4 colonnes), les cases Présidence et Intrigue, '
        'deux emplacements de Loi (un par aile) et les 6 Grands Projets avec leurs PV. <b>Plateau personnel</b> : les 6 colonnes '
        'de couleur, et 3 rangées de 3 emplacements de Mission (A, B, C) avec leurs seuils de 3, 4 et 5 couleurs.',
@@ -160,11 +160,10 @@ a(P('Chaque deck a sa couleur : <b>Érudit rose</b>, <b>Mine orange</b>, <b>Marc
 a(cartes([('mine', 'Mine'), ('marche', 'Marché'), ('structure', 'Structure'), ('alteration', 'Altération')]))
 a(OK('Le joker se glisse dans la colonne de son choix et vaut 1 bannière de cette couleur.'))
 a(H2('Les symboles'))
-a(PROP('Flou', 'Spirales = Énergie', 'Les spirales sont de l\'<b>Énergie</b>, le carburant des vaisseaux : 1 spirale = 1 Énergie, '
-       'quelle que soit sa couleur (3 orange, 2 jaunes ou 1 blanche). L\'Énergie sert à payer les Missions (section 8).',
-       'le dos des jetons Mission montre un vaisseau, et dans le jeu de base il faut un vaisseau pour faire une Mission. '
-       'Avec cette lecture, les Érudits à spirales sont pris aussi souvent que les autres en simulation.',
-       court='1 spirale = 1 Énergie, qui paie les Missions.'))
+a(PROP('Flou', 'Spirales = Puissance Altération', 'Les spirales indiquent une <b>Puissance d\'Altération</b> : '
+       '3 spirales orange, 2 jaunes ou 1 blanche donnent <b>un jeton Altération de niveau 3, 2 ou 1</b>.',
+       'dans les icônes officielles du jeu, ces spirales s\'appellent « Puissance Altération » (niveaux 1 à 4). Validé par l\'auteur le 19/12.',
+       court='N spirales = 1 jeton Altération de niveau N (icônes « Puissance Altération »).'))
 a(PROP('Hypothèse', 'Cube gris', 'Le cube gris est un <b>jeton Altération</b> du niveau de base : le nombre de cartes de ta colonne bleue '
        '(au moins 1, au plus 5).', 'même silhouette que sur les cartes Altération ; un niveau 1 fixe ne servirait presque jamais.',
        court='Jeton Altération de niveau = nb de cartes bleues (1 à 5).'))
@@ -204,8 +203,8 @@ a(OK('3 Ambassadeurs par joueur, de 1, 1 et 2 voix sur la face Vote.'))
 a(PROP('Hypothèse', 'Face Vote', 'La face Vote n\'a pas d\'effet immédiat. Ses voix comptent en fin de manche pour la majorité de la rangée '
        'et pour le vote de la Loi de son aile (section 9).', 'c\'est le fonctionnement du jeu de base.',
        court='Pas d\'effet immédiat ; voix pour les rangées et les Lois.'))
-a(PROP('Hypothèse', 'Face Mission', 'Après avoir joué ma carte, je peux effectuer <b>une</b> Mission, en payant son Énergie.',
-       court='Permet 1 Mission ce tour (en payant l\'Énergie).'))
+a(PROP('Hypothèse', 'Face Mission', 'Après avoir joué ma carte, je peux effectuer <b>une</b> Mission.',
+       court='Permet 1 Mission ce tour.'))
 a(H2('2) Payer'))
 a(PROP('Hypothèse', 'Choix des couleurs', 'Quand un coût laisse le choix, le joueur choisit librement ses couleurs. '
        '(L\'app paie pour l\'instant dans les ressources les plus abondantes.)', court='Choix libre.'))
@@ -213,14 +212,14 @@ a(H2('3) Action bonus avec des Diamants'))
 a(P('Une fois par tour, je peux dépenser des Diamants pour <b>une</b> action bonus :'))
 a(tableau(['Coût', 'Action'],
           [['1 Diamant', 'Transformer une de mes ressources'],
-           ['1 / 2 / 3 Diamants', 'Effectuer une Mission A / B / C en plus (en payant aussi son Énergie)'],
+           ['1 / 2 / 3 Diamants', 'Effectuer une Mission A / B / C en plus'],
            ['2 Diamants', '<b>Lobbying</b> : +1 voix sur un de mes Ambassadeurs face Vote déjà posé'],
            ['4 Diamants', 'Gagner 1 carte joker']], [4, 13]))
 a(PROP('Flou', 'Action à 3 Diamants', 'La ligne vide devient le <b>Lobbying</b> : +1 voix sur un de ses Ambassadeurs face Vote, pour la manche. '
        'Proposé à 2 Diamants, car à 3 les bots ne le choisissaient jamais.', 'le jeu de base permet d\'augmenter ses voix avec le dé Assistant.',
        court='Lobbying : +1 voix sur un Ambassadeur face Vote, pour 2 Diamants.'))
-a(PROP('Hypothèse', 'Coût d\'une Mission', '1, 2 ou 3 Diamants pour une Mission A, B ou C supplémentaire, en plus de son coût en Énergie.',
-       court='1/2/3 Diamants selon A/B/C, plus l\'Énergie.'))
+a(PROP('Hypothèse', 'Coût d\'une Mission', '1, 2 ou 3 Diamants pour une Mission A, B ou C supplémentaire.',
+       court='1/2/3 Diamants selon A/B/C.'))
 
 a(H1('6. Les decks'))
 a(H2('Mine (orange)'))
@@ -255,9 +254,9 @@ a(PROP('Flou', 'Effet des jetons Altération', 'Un jeton se pose avec un Ambassa
 a(H2('Sénat (gris)'))
 a(PROP('Flou', 'Deck Sénat', '12 cartes à un seul effet, gratuites, dont les bannières grises comptent pour les Assistants IA.', court='12 cartes, voir le tableau.'))
 a(tableau(['Cartes', 'Bannières grises', 'Effet immédiat'],
-          [['SEN-1, SEN-2', '0', '2 Diamants'], ['SEN-3', '0', '1 Diamant + 1 Énergie'],
-           ['SEN-4', '1', '1 Diamant'], ['SEN-5', '1', '1 Énergie'], ['SEN-6', '1', '1 jeton Altération de niveau 2'],
-           ['SEN-7', '1', '1 ressource au choix'], ['SEN-8', '2', '1 ressource au choix'], ['SEN-9', '2', '1 Énergie'],
+          [['SEN-1, SEN-2', '0', '2 Diamants'], ['SEN-3', '0', '1 Diamant + 1 jeton Altération de niveau 2'],
+           ['SEN-4', '1', '1 Diamant'], ['SEN-5', '1', '1 jeton Altération de niveau 1'], ['SEN-6', '1', '1 jeton Altération de niveau 2'],
+           ['SEN-7', '1', '1 ressource au choix'], ['SEN-8', '2', '1 ressource au choix'], ['SEN-9', '2', '1 jeton Altération de niveau 1'],
            ['SEN-10', '2', '2 PV'], ['SEN-11, SEN-12', '3', 'rien']], [4, 3.5, 9.5]))
 a(H2('Assistants IA'))
 a(PROP('Flou', 'Assistants IA', 'Dès <b>3 bannières grises</b>, je recrute un Assistant parmi ceux révélés. Sa puissance dépend de mes bannières grises : '
@@ -266,7 +265,7 @@ a(PROP('Flou', 'Assistants IA', 'Dès <b>3 bannières grises</b>, je recrute un 
 a(tableau(['Assistant', 'Effet (palier 1 / 2 / 3)'],
           [['Logisticienne', 'Fin de manche : 1 / 2 / 3 ressources au choix'], ['Banquier', 'Fin de manche : 1 / 2 / 2 Diamants'],
            ['Archiviste', 'Fin de partie : 3 / 6 / 10 PV'], ['Altérateur', 'Fin de manche : 1 jeton Altération de niveau 1 / 2 / 3'],
-           ['Pilote', 'Fin de manche : 1 / 2 / 3 Énergie'], ['Diplomate', 'Vote des Lois : +1 / +2 / +3 voix dans l\'aile où vous avez le plus de voix']],
+           ['Négociante', 'Fin de manche : 1 / 2 / 3 PV'], ['Diplomate', 'Vote des Lois : +1 / +2 / +3 voix dans l\'aile où vous avez le plus de voix']],
           [4, 13]))
 
 a(H1('7. Actions hors Sénat'))
@@ -286,13 +285,13 @@ a(tableau(['Intrigue', 'Fin de partie'],
 a(H1('8. Missions'))
 a(P('Le plateau personnel commence vide. Chaque fois que mon tableau atteint un seuil, je place un jeton Mission. '
     'Une Mission s\'effectue avec la face Mission d\'un Ambassadeur (une par tour) ou avec l\'action bonus Diamants, '
-    'en payant son <b>Énergie</b>, puis on retourne son jeton.'))
+    'puis on retourne son jeton.'))
 a(PROP('Hypothèse', 'Lecture des rangées', 'Rangée k = nombre de couleurs ayant au moins k cartes. Atteindre 3, 4, puis 5 couleurs donne chaque fois un jeton : '
        'A en rangée 1, B en rangée 2, C en rangée 3, soit 9 jetons au plus.', court='Rangée k = couleurs avec au moins k cartes ; seuils 3/4/5 ; 9 jetons max.'))
-a(PROP('Flou', 'Effet des Missions', 'Voir le tableau. L\'Énergie coûte 1, 2 ou 3.', 'avec des récompenses plus faibles, les bots ne faisaient presque jamais de Mission.',
-       court='A : 3 ressources + 2 PV · B : 3 Diamants + 3 PV · C : 10 PV en fin de partie ; Énergie 1/2/3.'))
-a(tableau(['Mission', 'Coût en Énergie', 'Récompense'],
-          [['A', '1', '3 ressources au choix + 2 PV'], ['B', '2', '3 Diamants + 3 PV'], ['C', '3', '10 PV en fin de partie']], [3, 3.5, 10.5]))
+a(PROP('Flou', 'Effet des Missions', 'Voir le tableau.', 'sans coût en Énergie, des récompenses plus fortes faisaient des Missions la moitié des PV en simulation.',
+       court='A : 2 ressources au choix · B : 2 Diamants · C : 5 PV en fin de partie.'))
+a(tableau(['Mission', 'Récompense'],
+          [['A', '2 ressources au choix'], ['B', '2 Diamants'], ['C', '5 PV en fin de partie']], [3, 14]))
 
 a(H1('9. Fin de manche'))
 a(L('<b>Revenus</b> : Structures côté Revenu et Assistants IA.',
@@ -324,18 +323,18 @@ a(PROP('Hypothèse', 'Influence = bannières', 'L\'influence d\'une colonne est 
 a(PROP('Flou', 'Égalité finale', 'Départage au plus de Diamants restants, puis au plus de cartes ; sinon victoire partagée.', court='Diamants restants, puis nombre de cartes.'))
 
 a(H1('11. Ce que disent les simulations'))
-a(P('Ces chiffres viennent de 100 à 120 parties par nombre de joueurs, jouées par des bots « gloutons » qui testent chaque option. '
+a(P('Ces chiffres viennent de 80 à 120 parties par nombre de joueurs, jouées par des bots qui testent chaque option. L\'onglet Stats de l\'app permet de relancer ces simulations. '
     'Ils servent à repérer des déséquilibres, pas à prédire le ressenti des joueurs.'))
 a(tableau(['', '2 joueurs', '3 joueurs', '4 joueurs'],
-          [['Score moyen', '96 PV', '74 PV', '64 PV'],
-           ['Victoires par place', '51 / 49 %', '33 / 30 / 37 %', '29 / 21 / 17 / 33 %'],
-           ['Missions retournées par joueur', '2,6', '2,3', '2,1'],
-           ['Ambassadeurs face Vote', '85 %', '85 %', '84 %']], [5.5, 3.8, 3.8, 3.9]))
-a(P('À 3 joueurs, les PV viennent surtout des Grands Projets (15), des Diamants restants (11), du Marché (10), des Lois (10), des Intrigues (10), '
-    'des Structures (8) et des Missions (6). Aucune source ne domine.'))
-a(L('<b>Face Vote très choisie (85 %)</b> : les Diamants des rangées et des Lois rapportent plus qu\'une Mission. À surveiller en partie réelle.',
+          [['Score moyen', '103 PV', '85 PV', '75 PV'],
+           ['Victoires par place', '40 / 60 %', '26 / 33 / 41 %', '25 / 20 / 29 / 26 %'],
+           ['Missions retournées par joueur', '3,5', '4,0', '3,7'],
+           ['Ambassadeurs face Vote', '74 %', '70 %', '70 %']], [5.5, 3.8, 3.8, 3.9]))
+a(P('À 3 joueurs, les PV viennent des Grands Projets (15), des Lois (12), des Diamants restants (12), du Marché (12), des Intrigues (11), '
+    'des Missions (8) et des Structures (8). Aucune source ne domine.'))
+a(L('<b>Face Vote majoritaire (70 %)</b> : les Diamants des rangées et des Lois restent attractifs, mais les Missions sont maintenant jouées.',
     '<b>Érudits ERU-2 à ERU-5</b> (1 ressource pour 1 rose, ou 1 Diamant) : rarement pris, ils semblent trop faibles.',
-    '<b>Places à 4 joueurs</b> : le 3e joueur gagne moins souvent (17 %), mais sur 100 parties l\'écart reste proche du bruit statistique.',
+    '<b>Ordre du tour</b> : le dernier joueur gagne un peu plus souvent (60 % à 2 joueurs, 41 % à 3). Le Diamant de compensation est peut-être trop fort ; à confirmer sur plus de parties.',
     '<b>Lobbying</b> : presque jamais utilisé, même à 2 Diamants.'))
 
 # ================================================================== INTRO + RÉCAP
