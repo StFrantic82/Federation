@@ -154,6 +154,7 @@ table.sc td:first-child,table.sc th:first-child{text-align:left}
 .cartes figure{margin:0;width:120px}.cartes img{width:100%;border-radius:8px}
 .cartes figcaption{font-size:13px;color:var(--mute);text-align:center}
 </style>
+<section id="vueSalon"><h1 class="grandT">Partie en ligne</h1><div id="contenuSalon"></div></section>
 <section id="vueStats"><h1 class="grandT">Statistiques</h1><div id="contenuStats"></div></section>
 <section id="vueRegles"><h1 style="font-size:36px;margin:18px 0 4px">Règles de travail complétées</h1>
 <p style="color:var(--mute);margin:0 0 6px">Version du 19 décembre 2026 · chaque zone de flou porte une proposition, en bleu</p>
@@ -240,11 +241,26 @@ table.sc th{font-family:Orbitron,Rajdhani,system-ui,sans-serif;font-size:12px}
 .lieu{border-color:#5fe6f066}
 header{border-image:linear-gradient(90deg,#127a92,#bff6fb,#127a92) 1}
 .mis{background:linear-gradient(180deg,#fff2c0,#e8b64a)}
-#accueil,#jeu,#joueurs,#vueRegles,#vueStats,#etat{display:none}
+#accueil,#jeu,#joueurs,#vueRegles,#vueStats,#vueSalon,#etat{display:none}
+body[data-vue=salon] #vueSalon{display:block}
+#vueSalon{max-width:760px;margin:auto;padding:8px 18px 60px}
+.acc-ligne{grid-column:1/-1;border-top:1px solid #5fe6f044;padding-top:12px;margin-top:4px;display:grid;gap:10px}
+.acc-ligne .acc-sur{margin:0}
+.acc-ligne-boutons{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.acc-ligne-boutons .btn{flex:1 1 auto;text-align:center}
+.champ{display:grid;gap:4px;color:var(--mute);font-size:14px}
+.champ input,.champ select{font:inherit;font-size:16px;background:#0c1b45;color:var(--ink);border:1px solid #5fe6f066;padding:8px 10px;min-height:44px;width:100%}
+.champ input:focus,.champ select:focus{outline:2px solid var(--holo)}
+#codeSalle{text-transform:uppercase;letter-spacing:3px;font-family:Orbitron,Rajdhani,system-ui,sans-serif}
+.code{font-family:Orbitron,Rajdhani,system-ui,sans-serif;font-size:44px;letter-spacing:10px;color:var(--holo);text-shadow:0 0 18px #5fe6f088;margin:6px 0 10px}
+.lienSalle{display:flex;gap:8px;margin-bottom:14px}.lienSalle input{flex:1;font:inherit;background:#0c1b45;color:var(--ink);border:1px solid #5fe6f066;padding:8px 10px;min-height:44px}
+.places{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.places li{display:flex;align-items:center;gap:12px;background:#0c1b45;padding:8px 12px;box-shadow:inset 4px 0 0 var(--c)}
+.places img{width:36px;height:36px}.places b{flex:1;color:var(--c)}.places span{color:var(--mute)}
 body[data-vue=accueil] #accueil{display:flex}
 body[data-vue=jeu] #jeu{display:grid}body[data-vue=jeu] #joueurs{display:grid}body[data-vue=jeu] #etat{display:block}
 body[data-vue=regles] #vueRegles,body[data-vue=stats] #vueStats{display:block}
-.acc-liens{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acc-liens .btn{text-decoration:none;text-align:center;color:var(--ink)}
+.acc-liens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.prim2{box-shadow:inset 0 0 0 2px var(--holo)}.acc-liens .btn{text-decoration:none;text-align:center;color:var(--ink)}
 #annuler{float:right;padding:6px 12px;min-height:36px;font-size:14px;margin:-4px 0 6px 8px}
 #annuler:disabled{opacity:.35;cursor:default}
 #vueStats{max-width:1000px;margin:auto;padding:8px 18px 60px}

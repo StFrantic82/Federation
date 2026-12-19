@@ -9,7 +9,11 @@ const ban = c => `<img class="banI" src="img/ui/banniere-${c}.png" alt="bannièr
 const PV = '<img class="pvI" src="img/ui/prestige.png" alt="PV">';
 const NOM_COUL = { rose: 'Rose', orange: 'Orange', jaune: 'Jaune', vert: 'Vert', bleu: 'Bleu', gris: 'Gris' };
 const NOM_DECK = { erudit: 'Érudit', mine: 'Mine', marche: 'Marché', structure: 'Structure', alteration: 'Altération', senat: 'Sénat' };
-const HUMAIN = 0;
+let moi = 0;                 // place que je contrôle
+let humains = new Set([0]);  // places jouées par des humains (les autres : bots)
+let noms = null;             // noms des joueurs en ligne
+let enLigne = null;          // null (solo) ou { role: 'hote' | 'invite', ... }
+let attenteHote = false;     // invité : coup envoyé, en attente de l'état
 
 let donnees = null;
 let etat = null;
@@ -18,7 +22,7 @@ let bot = null;
 let enAttente = false;
 
 // ---------- Textes ----------
-function nomJ(j) { return j === HUMAIN ? 'Vous' : `Bot ${j + 1}`; }
+function nomJ(j) { if (noms?.[j]) return j === moi ? `${noms[j]} (vous)` : noms[j]; return j === moi ? 'Vous' : `Bot ${j + 1}`; }
 function pl(n, s, p) { return `${n} ${n > 1 ? p : s}`; }
 
 function texteGain(g) {
@@ -87,7 +91,7 @@ function rendreEtat() {
   $('etat').innerHTML = `Manche <b>${etat.manche}/${etat.nbManches}</b> · 1er joueur : <b>${nomJ(etat.premier)}</b> · ${qui}`;
 }
 
-function legales() { return etat.fini || etat.etape.joueur !== HUMAIN ? [] : actionsLegales(etat); }
+function legales() { return etat.fini || etat.etape.joueur !== moi || attenteHote ? [] : actionsLegales(etat); }
 
 function rendreSenat() {
   const leg = legales();
@@ -130,7 +134,7 @@ function rendreJoueurs() {
     const amb = j.ambassadeurs.filter(a => !a.pose).map(a => a.valeur).join(', ') || 'aucun';
     const ass = j.assistant ? D.assistants.cartes.find(a => a.id === j.assistant) : null;
     const pal = ass ? palierAssistant(etat, j) + 1 : 0;
-    const intr = i === HUMAIN ? j.intrigues.map(id => D.intrigues.find(x => x.id === id)).map(x => `${x.nom} (${x.texte})`).join(' ; ') : pl(j.intrigues.length, 'cachée', 'cachées');
+    const intr = i === moi ? j.intrigues.map(id => D.intrigues.find(x => x.id === id)).map(x => `${x.nom} (${x.texte})`).join(' ; ') : pl(j.intrigues.length, 'cachée', 'cachées');
     const cols = COULEURS.map(c => {
       const cartes = j.colonnes[c].map(k => `<div class="mini ${k.cote === 'bas' ? 'bas' : ''}" title="${descCarte(k.deck, k.id)}">${visuel(k.deck, k.id)}</div>`).join('');
       return `<div class="col" style="--cc:var(--${c})"><h4><span class="colT">${c === 'gris' ? '' : `<img class="eruI" src="img/ui/erudit-${c}.png" alt="">`}${NOM_COUL[c]}</span><span>${bannieres(j, c)} ${ban(c)}</span></h4><div class="pile">${cartes}</div></div>`;
@@ -210,13 +214,14 @@ const TITRES = {
 };
 
 function rendreAction() {
+  $('annuler').hidden = !!enLigne;
   $('annuler').disabled = !historique.length;
   const journal = etat.journal.slice(-14).reverse().map(l => `<div>${l}</div>`).join('');
   $('journal').innerHTML = journal;
   if (etat.fini) { rendreFin(); return; }
   const e = etat.etape;
-  if (e.joueur !== HUMAIN) {
-    $('titreAction').textContent = `${nomJ(e.joueur)} réfléchit…`;
+  if (e.joueur !== moi || attenteHote) {
+    $('titreAction').textContent = attenteHote ? 'Coup envoyé…' : humains.has(e.joueur) ? `Au tour de ${nomJ(e.joueur)}…` : `${nomJ(e.joueur)} réfléchit…`;
     $('aide').textContent = '';
     $('carteAct').innerHTML = '';
     $('choix').innerHTML = '';
@@ -250,12 +255,13 @@ function rendreFin() {
   const sc = [...etat.scores].sort((a, b) => b.total - a.total);
   const sources = [...new Set(sc.flatMap(s => Object.keys(s.detail)))];
   const noms = { grandsProjets: 'Grands Projets', marche: 'Marché', lois: 'Lois', intrigues: 'Intrigues', diamants: 'Diamants', structures: 'Structures', missions: 'Missions', alterations: 'Altérations', assistant: 'Assistant', autres: 'Autres' };
-  $('titreAction').textContent = etat.gagnants.includes(HUMAIN) ? 'Victoire !' : `${etat.gagnants.map(nomJ).join(' et ')} gagne`;
+  $('titreAction').textContent = etat.gagnants.includes(moi) ? 'Victoire !' : `${etat.gagnants.map(nomJ).join(' et ')} gagne`;
   $('aide').textContent = 'Détail des points :';
   $('carteAct').innerHTML = `<table class="sc"><tr><th></th>${sc.map(s => `<th style="color:${COUL_JOUEUR[s.joueur]}">${nomJ(s.joueur)}</th>`).join('')}</tr>
     ${sources.map(k => `<tr><td>${noms[k] ?? k}</td>${sc.map(s => `<td>${s.detail[k] ?? 0}</td>`).join('')}</tr>`).join('')}
     <tr><th>Total</th>${sc.map(s => `<th>${s.total}</th>`).join('')}</tr></table>`;
   $('choix').innerHTML = '<button class="btn prim" data-nouvelle="1">Retour à l\'accueil</button>';
+  if (enLigne) $('choix').insertAdjacentHTML('beforeend', '<p class="mute">Partie en ligne terminée.</p>');
 }
 
 // ---------- Déroulement ----------
@@ -266,15 +272,16 @@ let statsEnregistree = false;
 function boucle() {
   rendre();
   sauver();
+  if (enLigne?.role === 'hote') diffuser();
   if (etat?.fini && !statsEnregistree) { statsEnregistree = true; enregistrerPartie(); }
-  if (!etat || etat.fini || enAttente) return;
-  if (etat.etape.joueur !== HUMAIN) {
+  if (!etat || etat.fini || enAttente || enLigne?.role === 'invite') return;
+  if (!humains.has(etat.etape.joueur)) {
     enAttente = true;
     const g = generation;
     setTimeout(() => {
       enAttente = false;
       if (g !== generation) return;
-      if (!etat || etat.fini || etat.etape.joueur === HUMAIN) return boucle();
+      if (!etat || etat.fini || humains.has(etat.etape.joueur)) return boucle();
       appliquer(etat, bot(etat));
       boucle();
     }, 450);
@@ -284,8 +291,15 @@ function boucle() {
 function photo() { const { donnees: _d, ...r } = etat; return JSON.stringify(r); }
 
 function jouer(a) {
-  if (!etat || etat.fini || etat.etape.joueur !== HUMAIN) return;
-  historique.push(photo());
+  if (!etat || etat.fini || etat.etape.joueur !== moi || attenteHote) return;
+  if (enLigne?.role === 'invite') {
+    attenteHote = true;
+    selection = null;
+    enLigne.conn.send({ t: 'action', a });
+    rendre();
+    return;
+  }
+  if (!enLigne) historique.push(photo());
   if (historique.length > 60) historique.shift();
   appliquer(etat, a);
   selection = null;
@@ -293,7 +307,7 @@ function jouer(a) {
 }
 
 function annuler() {
-  if (!historique.length) return;
+  if (!historique.length || enLigne) return;
   generation++;
   enAttente = false;
   etat = { ...JSON.parse(historique.pop()), donnees };
@@ -313,7 +327,8 @@ document.addEventListener('click', ev => {
   if (b.dataset.simuler) return lancerSimulation();
   if (b.dataset.effacer) { try { localStorage.removeItem('federation-parties'); } catch {} return rendreStats(); }
   if (b.dataset.a) return jouer(JSON.parse(b.dataset.a));
-  if (b.dataset.case && etat && !etat.fini && etat.etape.type === 'placement' && etat.etape.joueur === HUMAIN) {
+  if (b.dataset.enligne) return actionEnLigne(b.dataset.enligne);
+  if (b.dataset.case && etat && !etat.fini && etat.etape.type === 'placement' && etat.etape.joueur === moi && !attenteHote) {
     const id = b.dataset.case;
     if (!actionsLegales(etat).some(a => a.cible === id)) return;
     selection = id === 'presidence' || id === 'intrigue' ? null : id;
@@ -327,6 +342,7 @@ function vue() {
   const h = location.hash;
   if (h === '#regles' || /^#(z\d+|s\d+|recap)$/.test(h)) return 'regles';
   if (h === '#stats') return 'stats';
+  if (h === '#salon' || h === '#enligne') return 'salon';
   if (h === '#jeu' && etat) return 'jeu';
   if (h === '#accueil' || !etat) return 'accueil';
   return 'jeu';
@@ -338,6 +354,7 @@ async function montrerVue() {
   for (const a of document.querySelectorAll('.onglet')) a.classList.toggle('on', a.dataset.vue === v);
   if (v === 'accueil') rendreAccueil();
   if (v === 'stats') rendreStats();
+  if (v === 'salon') rendreSalon();
   if (v === 'jeu') rendre();
   if (v === 'regles' && !reglesChargees) {
     reglesChargees = true;
@@ -358,10 +375,12 @@ function rendreAccueil() {
   const enCours = etat && !etat.fini;
   $('acc-choix').innerHTML = (enCours ? `<button class="btn prim" data-reprendre="1">Reprendre la partie en cours (manche ${etat.manche}/${etat.nbManches})</button>` : '')
     + [2, 3, 4].map(n => `<button class="btn ${!enCours && n === 3 ? 'prim' : ''}" data-nb="${n}">Jouer à ${n}<br><small>contre ${pl(n - 1, 'bot', 'bots')}</small></button>`).join('')
-    + `<div class="acc-liens"><a class="btn" href="#regles">Règles et propositions</a><a class="btn" href="#stats">Statistiques</a></div>`;
+    + `<div class="acc-liens"><a class="btn prim2" href="#enligne">Jouer en ligne</a><a class="btn" href="#regles">Règles</a><a class="btn" href="#stats">Statistiques</a></div>`;
 }
 
 function demarrer(nb) {
+  quitterEnLigne();
+  moi = 0; humains = new Set([0]); noms = null;
   etat = nouvellePartie(donnees, { joueurs: nb, graine: Date.now() });
   bot = creerBotExpert();
   selection = null;
@@ -376,11 +395,11 @@ function demarrer(nb) {
 // ---------- Statistiques : vos parties ----------
 function lireParties() { try { return JSON.parse(localStorage.getItem('federation-parties')) ?? []; } catch { return []; } }
 function enregistrerPartie() {
-  const moi = etat.scores.find(s => s.joueur === HUMAIN);
-  const rang = 1 + etat.scores.filter(s => s.total > moi.total).length;
+  const m = etat.scores.find(s => s.joueur === moi);
+  const rang = 1 + etat.scores.filter(s => s.total > m.total).length;
   const p = lireParties();
-  p.push({ date: new Date().toLocaleDateString('fr-FR'), nb: etat.nbJoueurs, score: moi.total, rang, gagne: etat.gagnants.includes(HUMAIN), detail: moi.detail,
-    meilleurBot: Math.max(...etat.scores.filter(s => s.joueur !== HUMAIN).map(s => s.total)) });
+  p.push({ date: new Date().toLocaleDateString('fr-FR'), nb: etat.nbJoueurs, score: m.total, rang, gagne: etat.gagnants.includes(moi), detail: m.detail, enLigne: !!enLigne,
+    meilleurBot: Math.max(...etat.scores.filter(s => s.joueur !== moi).map(s => s.total)) });
   try { localStorage.setItem('federation-parties', JSON.stringify(p.slice(-200))); } catch {}
 }
 
@@ -486,9 +505,191 @@ function resultatsSim(st) {
     </table></div>`;
 }
 
+// ---------- En ligne (WebRTC via PeerJS, l'hôte fait tourner la partie) ----------
+const PREFIXE = 'federation-cdj-';
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function monNom() { try { return localStorage.getItem('federation-nom') || ''; } catch { return ''; } }
+function codeUrl() { return (new URLSearchParams(location.search).get('salle') || '').toUpperCase().slice(0, 6); }
+function lireNom() {
+  const n = ($('monNom')?.value || '').trim().slice(0, 16) || 'Joueur';
+  try { localStorage.setItem('federation-nom', n); } catch {}
+  return n;
+}
+function msgLigne(t) { const m = $('msgLigne') || $('msgSalon'); if (m) m.textContent = t; }
+
+let peerjs = null;
+function chargerPeerJS() {
+  if (window.Peer) return Promise.resolve();
+  return peerjs ??= new Promise((ok, ko) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+    sc.onload = ok; sc.onerror = () => { peerjs = null; ko(new Error('PeerJS indisponible')); };
+    document.head.append(sc);
+  });
+}
+
+async function actionEnLigne(quoi) {
+  if (quoi === 'creer') return creerSalle();
+  if (quoi === 'rejoindre') return rejoindre(($('codeSalle')?.value || '').trim().toUpperCase());
+  if (quoi === 'lancer') return lancerEnLigne();
+  if (quoi === 'copier') { try { await navigator.clipboard.writeText(lienSalle()); msgLigne('Lien copié.'); } catch { msgLigne('Copiez le lien à la main.'); } return; }
+  if (quoi === 'quitter') { quitterEnLigne(); location.hash = '#accueil'; }
+}
+function lienSalle() { return `${location.origin}${location.pathname}?salle=${enLigne.code}`; }
+
+function quitterEnLigne() {
+  if (!enLigne) return;
+  try { enLigne.conns?.forEach(c => c.close()); enLigne.conn?.close(); enLigne.peer?.destroy(); } catch {}
+  enLigne = null; attenteHote = false;
+}
+
+async function creerSalle() {
+  const nom = lireNom();
+  msgLigne('Création de la partie…');
+  try { await chargerPeerJS(); } catch { return msgLigne('Impossible de charger le module en ligne (réseau ou page sans accès WebRTC).'); }
+  quitterEnLigne();
+  const code = Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+  const peer = new window.Peer(PREFIXE + code);
+  enLigne = { role: 'hote', code, peer, conns: [], places: 4, joueurs: [{ nom, place: 0 }], lancee: false };
+  peer.on('open', () => { location.hash = '#salon'; rendreSalon(); });
+  peer.on('error', e => msgLigne(`Erreur réseau : ${e.type || e.message}`));
+  peer.on('connection', conn => {
+    conn.on('data', d => recuHote(conn, d));
+    conn.on('close', () => departInvite(conn));
+  });
+}
+
+function recuHote(conn, d) {
+  if (!enLigne || enLigne.role !== 'hote') return;
+  if (d.t === 'bonjour') {
+    if (enLigne.lancee) return conn.send({ t: 'refus', raison: 'La partie a déjà commencé.' });
+    if (enLigne.joueurs.length >= enLigne.places) return conn.send({ t: 'refus', raison: 'La partie est complète.' });
+    const libres = [...Array(enLigne.places).keys()].filter(p => !enLigne.joueurs.some(j => j.place === p));
+    conn.place = libres[0];
+    enLigne.conns.push(conn);
+    enLigne.joueurs.push({ nom: String(d.nom || 'Joueur').slice(0, 16), place: conn.place });
+    envoyerSalon();
+  } else if (d.t === 'action' && etat && !etat.fini && etat.etape.joueur === conn.place) {
+    try { appliquer(etat, d.a); } catch { /* action refusée : on renvoie l'état */ }
+    boucle();
+  }
+}
+
+function departInvite(conn) {
+  if (!enLigne) return;
+  enLigne.conns = enLigne.conns.filter(c => c !== conn);
+  const j = enLigne.joueurs.find(x => x.place === conn.place);
+  enLigne.joueurs = enLigne.joueurs.filter(x => x.place !== conn.place);
+  if (enLigne.lancee && etat) {
+    humains.delete(conn.place);
+    if (noms) noms[conn.place] = `${j?.nom ?? 'Joueur'} (bot)`;
+    etat.journal.push(`[M${etat.manche}] ${j?.nom ?? 'Un joueur'} s'est déconnecté : un bot prend sa place.`);
+    boucle();
+  } else envoyerSalon();
+}
+
+function envoyerSalon() {
+  const info = { t: 'salon', joueurs: enLigne.joueurs, places: enLigne.places };
+  for (const c of enLigne.conns) c.send({ ...info, place: c.place });
+  if (vue() === 'salon') rendreSalon();
+}
+
+function lancerEnLigne() {
+  if (!enLigne || enLigne.role !== 'hote' || enLigne.lancee) return;
+  enLigne.places = Number($('nbPlaces')?.value || enLigne.places);
+  // Les joueurs connectés gardent leur place si elle existe ; sinon partie à leur nombre minimum
+  const nb = Math.max(enLigne.places, ...enLigne.joueurs.map(j => j.place + 1), 2);
+  enLigne.lancee = true;
+  moi = 0;
+  humains = new Set(enLigne.joueurs.map(j => j.place));
+  noms = Array.from({ length: nb }, (_, i) => enLigne.joueurs.find(j => j.place === i)?.nom ?? `Bot ${i + 1}`);
+  etat = nouvellePartie(donnees, { joueurs: nb, graine: Date.now() });
+  bot = creerBotExpert();
+  historique = []; statsEnregistree = false; generation++; enAttente = false; selection = null;
+  location.hash = '#jeu';
+  boucle();
+}
+
+function diffuser() {
+  if (!etat) return;
+  const { donnees: _d, ...reste } = etat;
+  const msg = { t: 'etat', etat: reste, noms, humains: [...humains] };
+  for (const c of enLigne.conns) if (c.open) c.send({ ...msg, place: c.place });
+}
+
+async function rejoindre(code) {
+  if (!/^[A-Z0-9]{6}$/.test(code)) return msgLigne('Entrez le code à 6 caractères donné par l\'hôte.');
+  const nom = lireNom();
+  msgLigne('Connexion…');
+  try { await chargerPeerJS(); } catch { return msgLigne('Impossible de charger le module en ligne (réseau ou page sans accès WebRTC).'); }
+  quitterEnLigne();
+  const peer = new window.Peer();
+  enLigne = { role: 'invite', code, peer, conn: null, joueurs: [], places: 0 };
+  peer.on('error', e => msgLigne(e.type === 'peer-unavailable' ? 'Partie introuvable : vérifiez le code, ou l\'hôte a fermé la page.' : `Erreur réseau : ${e.type || e.message}`));
+  peer.on('open', () => {
+    const conn = peer.connect(PREFIXE + code, { reliable: true });
+    enLigne.conn = conn;
+    conn.on('open', () => conn.send({ t: 'bonjour', nom }));
+    conn.on('data', recuInvite);
+    conn.on('close', () => {
+      if (!enLigne) return;
+      msgLigne('Connexion perdue avec l\'hôte.');
+      if (etat && !etat.fini) etat.journal.push(`[M${etat.manche}] Connexion perdue avec l'hôte.`);
+      enLigne = null; attenteHote = false; rendre();
+    });
+  });
+}
+
+function recuInvite(d) {
+  if (!enLigne) return;
+  if (d.t === 'refus') { msgLigne(d.raison); quitterEnLigne(); return; }
+  if (d.t === 'salon') {
+    enLigne.joueurs = d.joueurs; enLigne.places = d.places; moi = d.place;
+    if (location.hash !== '#salon') location.hash = '#salon'; else rendreSalon();
+  }
+  if (d.t === 'etat') {
+    etat = { ...d.etat, donnees };
+    noms = d.noms; humains = new Set(d.humains); moi = d.place;
+    attenteHote = false; selection = selection && etat.etape?.type === 'placement' ? selection : null;
+    statsEnregistree = statsEnregistree && etat.fini;
+    if (vue() !== 'jeu') location.hash = '#jeu';
+    if (etat.fini && !statsEnregistree) { statsEnregistree = true; enregistrerPartie(); }
+    rendre();
+  }
+}
+
+function rendreSalon() {
+  if (!enLigne) {
+    $('contenuSalon').innerHTML = `<p>Jouez avec vos amis, chacun sur son appareil. Une personne crée la partie et donne le code aux autres ; les places libres sont prises par des bots.</p>
+      <label class="champ">Votre nom <input id="monNom" maxlength="16" value="${esc(monNom())}" autocomplete="nickname"></label>
+      <div class="acc-ligne-boutons" style="margin-top:12px"><button class="btn prim" data-enligne="creer">Créer une partie</button></div>
+      <h3 style="margin-top:22px">Rejoindre une partie</h3>
+      <div class="acc-ligne-boutons"><label class="champ" style="flex:1">Code reçu <input id="codeSalle" maxlength="6" placeholder="ex. K7Q2MX" value="${esc(codeUrl())}" autocapitalize="characters"></label>
+      <button class="btn" data-enligne="rejoindre">Rejoindre</button></div>
+      <p class="mute" id="msgLigne"></p>`;
+    return;
+  }
+  const hote = enLigne.role === 'hote';
+  const places = hote ? enLigne.places : enLigne.places;
+  const lignes = Array.from({ length: places }, (_, i) => {
+    const j = enLigne.joueurs.find(x => x.place === i);
+    return `<li style="--c:${COUL_JOUEUR[i]}"><img src="img/ui/amb-${AMB_JOUEUR[i]}-1.png" alt=""><b>${j ? esc(j.nom) : 'Place libre'}</b><span>${j ? (i === 0 ? 'hôte' : 'connecté') : 'un bot jouera ici'}</span></li>`;
+  }).join('');
+  $('contenuSalon').innerHTML = `
+    ${hote ? `<p>Donnez ce code aux autres joueurs, ou envoyez-leur le lien :</p>
+      <div class="code">${enLigne.code}</div>
+      <div class="lienSalle"><input readonly value="${esc(lienSalle())}" onclick="this.select()"><button class="btn" data-enligne="copier">Copier le lien</button></div>
+      <label class="champ">Nombre de places <select id="nbPlaces">${[2, 3, 4].map(n => `<option ${n === enLigne.places ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`
+      : `<p>Connecté à la partie <b>${esc(enLigne.code)}</b>. L'hôte lancera la partie quand tout le monde sera là.</p>`}
+    <ul class="places">${lignes}</ul>
+    <div class="acc-ligne-boutons">${hote ? '<button class="btn prim" data-enligne="lancer">Lancer la partie</button>' : ''}<button class="btn" data-enligne="quitter">Quitter</button></div>
+    <p class="mute" id="msgSalon">La partie se joue directement entre vos navigateurs : l'hôte doit garder sa page ouverte jusqu'à la fin.</p>`;
+  $('nbPlaces')?.addEventListener('change', e => { enLigne.places = Math.max(Number(e.target.value), ...enLigne.joueurs.map(j => j.place + 1)); e.target.value = enLigne.places; envoyerSalon(); });
+}
+
 // Garde la partie lors d'une mise à jour de la page
 function sauver() {
-  if (!etat) return;
+  if (!etat || enLigne) return;
   try { sessionStorage.setItem('federation', JSON.stringify(snapshot())); } catch {}
 }
 function snapshot() {
@@ -511,6 +712,7 @@ async function start(hot) {
   let d = hot;
   if (!d?.etat) { try { d = JSON.parse(sessionStorage.getItem('federation')); } catch { d = null; } }
   restaurer(d);
+  if (codeUrl()) location.hash = '#enligne';
   montrerVue();
   if (etat) boucle();
 }
